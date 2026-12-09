@@ -4,567 +4,1228 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>差旅網址產生器</title>
-    <!-- 引入 Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- 引入 XLSX -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-    
-    <!-- 設定 Tailwind 的顏色變數以符合 Fluent UI -->
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        fluent: {
-                            blue: '#0078D4',
-                            hover: '#005A9E',
-                            bg: '#f0f2f5',
-                            excel: '#107C10' // 新增 Excel 綠色
-                        }
-                    },
-                    fontFamily: {
-                        sans: ['"Segoe UI"', '"Microsoft JhengHei"', 'sans-serif'],
-                    }
-                }
+    <!-- 本地託管 SheetJS (0.20.3) 以消除外部 CDN 依賴並符合 CSP -->
+    <script src="./xlsx.full.min.js"><\/script>
+    <style>
+        /* Fluent 2 Design Tokens */
+        :root {
+            --color-brand-primary: #0078D4;
+            --color-brand-hover: #106EBE;
+            --color-brand-pressed: #005A9E;
+            --color-brand-tint: #EFF6FC;
+            --color-excel: #107C10;
+            --color-excel-tint: #F1FAF1;
+            --color-bg-canvas: #F3F2F1;
+            --color-bg-surface: #FFFFFF;
+            --color-bg-subtle: #FAF9F8;
+            --color-border-default: #D1D1D1;
+            --color-border-subtle: #EDEBE9;
+            --color-text-primary: #242424;
+            --color-text-secondary: #616161;
+            --color-text-disabled: #BDBDBD;
+            --color-danger: #C50F1F;
+            --color-danger-bg: #FDF3F4;
+            --color-danger-border: #F1BBBC;
+            --color-success: #107C10;
+            --color-success-bg: #F1FAF1;
+            --color-success-border: #A7E3A5;
+            --radius-sm: 4px;
+            --radius-md: 8px;
+            --radius-lg: 12px;
+            --radius-full: 9999px;
+            --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.08), 0 0 2px rgba(0, 0, 0, 0.04);
+            --shadow-elevated: 0 4px 12px rgba(0, 0, 0, 0.1), 0 0 2px rgba(0, 0, 0, 0.06);
+            --font-sans: "Segoe UI", "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, sans-serif;
+            --font-mono: "Cascadia Code", Consolas, "Courier New", monospace;
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background-color: var(--color-bg-canvas);
+            color: var(--color-text-primary);
+            font-family: var(--font-sans);
+            font-size: 14px;
+            line-height: 1.5;
+            padding: 32px 16px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 768px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 8px;
+        }
+
+        .header-title-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            color: var(--color-brand-primary);
+        }
+
+        .header-title-row h1 {
+            margin: 0;
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+            color: var(--color-text-primary);
+        }
+
+        .header-subtitle {
+            margin: 6px 0 4px;
+            color: var(--color-text-secondary);
+            font-size: 14px;
+        }
+
+        .header-badges {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 16px;
+            font-size: 12px;
+            color: var(--color-text-secondary);
+        }
+
+        /* Card */
+        .card {
+            background-color: var(--color-bg-surface);
+            border: 1px solid var(--color-border-subtle);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-card);
+            overflow: hidden;
+        }
+
+        .card-elevated {
+            box-shadow: var(--shadow-elevated);
+            padding: 24px;
+        }
+
+        /* Form Grid & Inputs */
+        .static-inputs {
+            padding: 24px 24px 0;
+        }
+
+        .grid-2col {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        @media (min-width: 640px) {
+            .grid-2col {
+                grid-template-columns: 1fr 1fr;
             }
         }
-    </script>
-    <style>
-        .fade-in { animation: fadeIn 0.3s ease-in-out; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
-        
-        /* 拖曳時的樣式 */
-        .dragging {
+
+        .field-label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--color-text-primary);
+            margin-bottom: 6px;
+        }
+
+        .label-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+        }
+
+        .label-row .field-label {
+            margin-bottom: 0;
+        }
+
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 12px;
+            color: var(--color-text-secondary);
+            pointer-events: none;
+            display: flex;
+            align-items: center;
+        }
+
+        .text-input, .select-input {
+            width: 100%;
+            height: 36px;
+            padding: 6px 12px;
+            background-color: var(--color-bg-surface);
+            border: 1px solid var(--color-border-default);
+            border-radius: var(--radius-sm);
+            color: var(--color-text-primary);
+            font-family: inherit;
+            font-size: 14px;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .text-input.has-icon {
+            padding-left: 36px;
+        }
+
+        .text-input::placeholder {
+            color: #8A8886;
+        }
+
+        .text-input:hover:not(:disabled), .select-input:hover:not(:disabled) {
+            border-color: #8A8886;
+        }
+
+        .text-input:focus-visible, .select-input:focus-visible,
+        button:focus-visible, a:focus-visible, input[type="file"]:focus-visible + .upload-visual,
+        .switch-input:focus-visible + .switch-track {
+            outline: 2px solid var(--color-brand-primary);
+            outline-offset: 2px;
+        }
+
+        .text-input:disabled, .select-input:disabled {
+            background-color: var(--color-bg-subtle);
+            border-color: var(--color-border-subtle);
+            color: var(--color-text-disabled);
+            cursor: not-allowed;
+        }
+
+        /* Fluent 2 Toggle Switch */
+        .switch-group {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .switch-text {
+            font-size: 12px;
+            color: var(--color-text-secondary);
+        }
+
+        .switch-control {
+            position: relative;
+            display: inline-block;
+            width: 36px;
+            height: 18px;
+        }
+
+        .switch-input {
+            position: absolute;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            cursor: pointer;
+            z-index: 2;
+        }
+
+        .switch-track {
+            position: absolute;
+            inset: 0;
+            border-radius: var(--radius-full);
+            background-color: var(--color-bg-surface);
+            border: 1px solid var(--color-text-secondary);
+            transition: background-color 0.2s ease, border-color 0.2s ease;
+        }
+
+        .switch-track::after {
+            content: "";
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 12px;
+            height: 12px;
+            border-radius: var(--radius-full);
+            background-color: var(--color-text-secondary);
+            transition: transform 0.2s ease, background-color 0.2s ease;
+        }
+
+        .switch-input:checked + .switch-track {
+            background-color: var(--color-brand-primary);
+            border-color: var(--color-brand-primary);
+        }
+
+        .switch-input:checked + .switch-track::after {
+            transform: translateX(18px);
+            background-color: #FFFFFF;
+        }
+
+        /* Tabs */
+        .tabs-nav {
+            padding: 24px 24px 0;
+            border-bottom: 1px solid var(--color-border-subtle);
+            display: flex;
+            gap: 24px;
+        }
+
+        .tab-btn {
+            background: none;
+            border: none;
+            border-bottom: 2px solid transparent;
+            padding: 0 4px 12px;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--color-text-secondary);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: color 0.15s ease, border-color 0.15s ease;
+        }
+
+        .tab-btn:hover {
+            color: var(--color-text-primary);
+        }
+
+        .tab-btn[aria-selected="true"] {
+            color: var(--color-brand-primary);
+            border-bottom-color: var(--color-brand-primary);
+        }
+
+        /* Tab Panel */
+        .tab-panel-container {
+            padding: 24px;
+            background-color: var(--color-bg-subtle);
+            min-height: 200px;
+        }
+
+        .tab-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            animation: fadeIn 0.25s ease-out;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Upload Dropzone */
+        .upload-zone {
+            position: relative;
+            background-color: var(--color-bg-surface);
+            border: 1.5px dashed var(--color-border-default);
+            border-radius: var(--radius-md);
+            transition: border-color 0.15s ease, background-color 0.15s ease;
+        }
+
+        .upload-zone:hover, .upload-zone.drag-over {
+            border-color: var(--color-brand-primary);
+            background-color: var(--color-brand-tint);
+        }
+
+        .upload-input {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            cursor: pointer;
+            z-index: 2;
+        }
+
+        .upload-visual {
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            color: var(--color-text-secondary);
+            border-radius: var(--radius-md);
+        }
+
+        .upload-zone:hover .upload-visual {
+            color: var(--color-brand-primary);
+        }
+
+        .upload-title {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .upload-hint {
+            font-size: 12px;
+            color: #8A8886;
+        }
+
+        /* File Artifact Card */
+        .file-artifact {
+            background-color: var(--color-bg-surface);
+            border: 1px solid var(--color-border-default);
+            border-radius: var(--radius-md);
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            animation: fadeIn 0.25s ease-out;
+        }
+
+        .file-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+        }
+
+        .file-icon-box {
+            width: 36px;
+            height: 36px;
+            border-radius: var(--radius-sm);
+            background-color: var(--color-excel-tint);
+            color: var(--color-excel);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .file-meta {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        .file-name {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--color-text-primary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .file-status {
+            font-size: 12px;
+            color: var(--color-excel);
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .col-selector-box.disabled {
             opacity: 0.5;
-            background-color: #f3f4f6;
-            border: 2px dashed #0078D4;
+            pointer-events: none;
         }
-        
-        /* Toggle Switch 樣式修正 */
-        .toggle-checkbox:checked {
-            border-color: #0078D4;
+
+        /* Manual Points List */
+        .manual-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
         }
-        .toggle-checkbox:checked + .toggle-label {
-            background-color: #0078D4;
+
+        .manual-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            animation: fadeIn 0.2s ease-out;
+        }
+
+        .index-badge {
+            width: 24px;
+            height: 24px;
+            border-radius: var(--radius-full);
+            background-color: #E1DFDD;
+            color: var(--color-text-secondary);
+            font-size: 12px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            user-select: none;
+        }
+
+        .icon-btn {
+            background: none;
+            border: none;
+            border-radius: var(--radius-sm);
+            padding: 6px;
+            color: var(--color-text-secondary);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.15s ease, color 0.15s ease;
+        }
+
+        .icon-btn:hover {
+            background-color: var(--color-danger-bg);
+            color: var(--color-danger);
+        }
+
+        .subtle-btn {
+            align-self: flex-start;
+            background: none;
+            border: 1px solid transparent;
+            border-radius: var(--radius-sm);
+            padding: 6px 12px;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--color-brand-primary);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: background-color 0.15s ease, border-color 0.15s ease;
+        }
+
+        .subtle-btn:hover {
+            background-color: var(--color-brand-tint);
+            border-color: #CFE4FA;
+        }
+
+        .helper-hint {
+            margin: 0;
+            font-size: 12px;
+            color: var(--color-text-secondary);
+        }
+
+        /* Footer & Primary Actions */
+        .card-footer {
+            padding: 20px 24px;
+            background-color: var(--color-bg-surface);
+            border-top: 1px solid var(--color-border-subtle);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .alert-banner {
+            width: 100%;
+            padding: 10px 14px;
+            border-radius: var(--radius-sm);
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .alert-error {
+            background-color: var(--color-danger-bg);
+            border: 1px solid var(--color-danger-border);
+            color: var(--color-danger);
+        }
+
+        .alert-warn {
+            background-color: #FFF4CE;
+            border: 1px solid #F7E093;
+            color: #603D00;
+        }
+
+        .btn-primary {
+            width: 100%;
+            min-width: 200px;
+            height: 40px;
+            padding: 0 24px;
+            background-color: var(--color-brand-primary);
+            color: #FFFFFF;
+            border: 1px solid transparent;
+            border-radius: var(--radius-sm);
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: background-color 0.15s ease, transform 0.1s ease;
+        }
+
+        @media (min-width: 640px) {
+            .card-footer .btn-primary {
+                width: auto;
+            }
+        }
+
+        .btn-primary:hover {
+            background-color: var(--color-brand-hover);
+        }
+
+        .btn-primary:active {
+            background-color: var(--color-brand-pressed);
+            transform: scale(0.99);
+        }
+
+        .btn-secondary {
+            flex: 1;
+            height: 40px;
+            padding: 0 16px;
+            background-color: var(--color-bg-surface);
+            color: var(--color-text-primary);
+            border: 1px solid var(--color-border-default);
+            border-radius: var(--radius-sm);
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--color-bg-subtle);
+            border-color: #8A8886;
+        }
+
+        .btn-secondary.copied {
+            background-color: var(--color-success-bg);
+            border-color: var(--color-success-border);
+            color: var(--color-success);
+        }
+
+        /* Result Card */
+        .result-header {
+            margin: 0 0 16px;
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--color-text-primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .result-header svg {
+            color: var(--color-success);
+        }
+
+        .result-body {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .url-preview-input {
+            width: 100%;
+            height: 36px;
+            padding: 6px 12px;
+            background-color: var(--color-bg-subtle);
+            border: 1px solid var(--color-border-default);
+            border-radius: var(--radius-sm);
+            color: var(--color-text-primary);
+            font-family: var(--font-mono);
+            font-size: 13px;
+        }
+
+        .result-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        @media (min-width: 640px) {
+            .result-actions {
+                flex-direction: row;
+            }
+            .result-actions .btn-primary {
+                flex: 1;
+            }
+        }
+
+        .page-footer {
+            text-align: center;
+            color: var(--color-text-secondary);
+            font-size: 13px;
+            padding: 8px 0;
         }
     </style>
 </head>
-<body class="bg-fluent-bg text-neutral-900 min-h-screen font-sans py-8 px-4 flex justify-center">
+<body>
 
-    <div class="max-w-3xl w-full space-y-6">
-        
+    <main class="container">
         <!-- Header -->
-        <div class="text-center space-y-2 mb-8">
-            <div class="flex items-center justify-center gap-2 text-fluent-blue">
-                <!-- Icon: Map -->
-                <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"></polygon><line x1="8" y1="2" x2="8" y2="18"></line><line x1="16" y1="6" x2="16" y2="22"></line></svg>
-                <h1 class="text-3xl font-bold tracking-tight text-neutral-800">差旅網址產生器</h1>
+        <header class="header">
+            <div class="header-title-row">
+                <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"></polygon><line x1="8" y1="2" x2="8" y2="18"></line><line x1="16" y1="6" x2="16" y2="22"></line></svg>
+                <h1>差旅網址產生器</h1>
             </div>
-            <div class="flex flex-col items-center gap-1">
-                <p class="text-neutral-500 text-sm">可產生超過10個地點之Google map網址</p>
-                <div class="flex gap-4 text-xs text-neutral-400 mt-1">
-                    <span>✴️ 最多 24 個地點</span>
-					<span>👍 推薦使用Excel匯入功能</span>
-                    <span>🔒 資料僅在本機處理</span>
-                </div>
+            <p class="header-subtitle">可產生超過 10 個地點之 Google Maps 路線網址</p>
+            <div class="header-badges">
+                <span>✴️ 最多 24 個地點</span>
+                <span>👍 推薦使用 Excel 匯入功能</span>
+                <span>🔒 資料僅在本機處理</span>
             </div>
-        </div>
+        </header>
 
         <!-- Main Card -->
-        <div class="bg-white rounded-xl shadow-[0_2px_8px_rgba(0,0,0,0.08)] border border-neutral-200 overflow-hidden">
-            
+        <section class="card" aria-label="路線設定">
             <!-- Static Inputs -->
-            <div class="p-6 pb-0 space-y-5">
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <div class="static-inputs">
+                <div class="grid-2col">
                     <!-- 起點 -->
                     <div>
-                        <label for="start-point" class="block text-sm font-semibold text-neutral-700 mb-1.5">起點</label>
-                        <div class="relative">
-                            <div class="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400">
-                                <!-- Icon: Navigation -->
+                        <label for="start-point" class="field-label">起點</label>
+                        <div class="input-wrapper">
+                            <span class="input-icon" aria-hidden="true">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"></polygon></svg>
-                            </div>
-                            <input type="text" id="start-point" placeholder="例如：臺中火車站" oninput="syncEndPoint()" class="w-full pl-9 px-3 py-2 bg-white border border-neutral-300 rounded-md text-neutral-900 placeholder-neutral-400 focus:outline-none focus:border-fluent-blue focus:ring-1 focus:ring-fluent-blue transition-all duration-200">
+                            </span>
+                            <input type="text" id="start-point" placeholder="例如：臺中火車站" class="text-input has-icon">
                         </div>
                     </div>
+
                     <!-- 終點 -->
                     <div>
-                        <div class="flex justify-between items-center mb-1.5">
-                            <label for="end-point" class="block text-sm font-semibold text-neutral-700">終點</label>
-                            
-                            <!-- 同起點開關 -->
-                            <div class="flex items-center gap-2">
-                                <span class="text-xs text-neutral-500">同起點</span>
-                                <div class="relative inline-block w-8 mr-2 align-middle select-none transition duration-200 ease-in">
-                                    <input type="checkbox" name="toggle" id="round-trip-toggle" onclick="toggleRoundTrip()" class="toggle-checkbox absolute block w-4 h-4 rounded-full bg-white border-4 appearance-none cursor-pointer transition-transform duration-200 ease-in-out translate-x-0 checked:translate-x-full"/>
-                                    <label for="round-trip-toggle" class="toggle-label block overflow-hidden h-4 rounded-full bg-neutral-300 cursor-pointer transition-colors duration-200 ease-in-out"></label>
-                                </div>
-                            </div>
+                        <div class="label-row">
+                            <label for="end-point" class="field-label">終點</label>
+                            <label class="switch-group" for="round-trip-toggle">
+                                <span class="switch-text">同起點</span>
+                                <span class="switch-control">
+                                    <input type="checkbox" id="round-trip-toggle" class="switch-input">
+                                    <span class="switch-track"></span>
+                                </span>
+                            </label>
                         </div>
-                        <div class="relative">
-                            <div class="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400">
-                                <!-- Icon: MapPin -->
+                        <div class="input-wrapper">
+                            <span class="input-icon" aria-hidden="true">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-                            </div>
-                            <input type="text" id="end-point" placeholder="例如：台中市政府衛生局" class="w-full pl-9 px-3 py-2 bg-white border border-neutral-300 rounded-md text-neutral-900 placeholder-neutral-400 focus:outline-none focus:border-fluent-blue focus:ring-1 focus:ring-fluent-blue transition-all duration-200 disabled:bg-neutral-100 disabled:text-neutral-500">
+                            </span>
+                            <input type="text" id="end-point" placeholder="例如：台中市政府衛生局" class="text-input has-icon">
                         </div>
                     </div>
                 </div>
             </div>
 
             <!-- Tabs Navigation -->
-            <div class="px-6 mt-6 border-b border-neutral-200">
-                <div class="flex gap-6">
-                    <button id="tab-excel-btn" onclick="switchTab('excel')" class="pb-3 px-1 text-sm font-semibold border-b-2 border-fluent-blue text-fluent-blue transition-colors duration-200 flex items-center gap-2">
-                        <!-- Icon: FileSpreadsheet -->
-                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h14a2 2 0 0 0 2-2V7.5L14.5 2H6a2 2 0 0 0-2 2v4"/><path d="M14 2v6h6"/><path d="M8 15h2v2H8z"/><path d="M14 15h2v2h-2z"/><path d="M8 19h2v2H8z"/><path d="M14 19h2v2h-2z"/><path d="M3 8h10a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/></svg>
-                        從 Excel 匯入
-                    </button>
-                    <button id="tab-manual-btn" onclick="switchTab('manual')" class="pb-3 px-1 text-sm font-semibold border-b-2 border-transparent text-neutral-500 hover:text-neutral-700 transition-colors duration-200 flex items-center gap-2">
-                        <!-- Icon: Plus -->
-                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-                        手動輸入
-                    </button>
-                </div>
+            <div class="tabs-nav" role="tablist" aria-label="中途點輸入方式">
+                <button type="button" role="tab" id="tab-excel-btn" aria-selected="true" aria-controls="tab-excel" class="tab-btn">
+                    <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h14a2 2 0 0 0 2-2V7.5L14.5 2H6a2 2 0 0 0-2 2v4"/><path d="M14 2v6h6"/><path d="M8 15h2v2H8z"/><path d="M14 15h2v2h-2z"/><path d="M8 19h2v2H8z"/><path d="M14 19h2v2h-2z"/><path d="M3 8h10a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/></svg>
+                    從 Excel 匯入
+                </button>
+                <button type="button" role="tab" id="tab-manual-btn" aria-selected="false" aria-controls="tab-manual" class="tab-btn">
+                    <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                    手動輸入
+                </button>
             </div>
 
             <!-- Tab Content -->
-            <div class="p-6 bg-neutral-50/50 min-h-[200px]">
-                
+            <div class="tab-panel-container">
                 <!-- Excel Tab -->
-                <div id="tab-excel" class="space-y-5 fade-in">
-                    
-                    <div class="space-y-1.5">
-                        <label class="block text-sm font-semibold text-neutral-700">1. 上傳檔案</label>
-                        
-                        <!-- 上傳前狀態 (Upload Area) -->
-                        <div id="upload-area" class="bg-white p-6 rounded-lg border-2 border-neutral-200 border-dashed hover:border-fluent-blue hover:bg-blue-50/30 transition-all cursor-pointer group relative">
-                            <input type="file" id="excel-upload" accept=".xlsx, .xls, .csv" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10">
-                            <div class="flex flex-col items-center justify-center gap-2 text-neutral-500 group-hover:text-fluent-blue">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-                                <span class="text-sm font-medium">點擊瀏覽或拖曳檔案至此</span>
-                                <span class="text-xs text-neutral-400">支援 .xlsx, .xls, .csv</span>
+                <div id="tab-excel" role="tabpanel" aria-labelledby="tab-excel-btn" class="tab-panel">
+                    <div>
+                        <label for="excel-upload" class="field-label">1. 匯入檔案</label>
+
+                        <!-- 匯入前狀態 -->
+                        <div id="upload-area" class="upload-zone">
+                            <input type="file" id="excel-upload" accept=".xlsx,.xls,.csv" class="upload-input">
+                            <div class="upload-visual">
+                                <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                                <span class="upload-title">匯入檔案或拖曳至此</span>
+                                <span class="upload-hint">支援 .xlsx、.xls、.csv（上限 5 MB）</span>
                             </div>
                         </div>
 
-                        <!-- 上傳後狀態 (File Artifact) -->
-                        <div id="file-artifact" class="hidden bg-white p-3 rounded-md border border-neutral-200 shadow-sm flex items-center justify-between fade-in">
-                            <div class="flex items-center gap-3 overflow-hidden">
-                                <!-- Excel Icon -->
-                                <div class="w-8 h-8 rounded bg-green-50 text-fluent-excel flex items-center justify-center shrink-0">
+                        <!-- 匯入後狀態 -->
+                        <div id="file-artifact" class="file-artifact hidden">
+                            <div class="file-info">
+                                <div class="file-icon-box" aria-hidden="true">
                                     <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h14a2 2 0 0 0 2-2V7.5L14.5 2H6a2 2 0 0 0-2 2v4"/><path d="M14 2v6h6"/><path d="M8 15h2v2H8z"/><path d="M14 15h2v2h-2z"/><path d="M8 19h2v2H8z"/><path d="M14 19h2v2h-2z"/></svg>
                                 </div>
-                                <div class="flex flex-col min-w-0">
-                                    <span id="file-name-text" class="text-sm font-medium text-neutral-700 truncate">Filename.xlsx</span>
-                                    <span class="text-xs text-green-600 flex items-center gap-1">
-                                        <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                <div class="file-meta">
+                                    <span id="file-name-text" class="file-name"></span>
+                                    <span class="file-status">
+                                        <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
                                         讀取成功
                                     </span>
                                 </div>
                             </div>
-                            <button onclick="clearFile()" class="p-2 text-neutral-400 hover:text-red-600 hover:bg-red-50 rounded-md transition-colors" title="移除檔案">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                            <button type="button" id="clear-file-btn" class="icon-btn" title="移除檔案" aria-label="移除檔案">
+                                <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
                             </button>
                         </div>
                     </div>
 
-                    <div id="column-selector-container" class="opacity-50 pointer-events-none transition-opacity duration-300">
-                        <label for="col-select" class="block text-sm font-semibold text-neutral-700 mb-1.5">2. 選擇地址欄位</label>
-                        <select id="col-select" disabled class="w-full px-3 py-2 bg-white border border-neutral-300 rounded-md text-neutral-900 focus:outline-none focus:border-fluent-blue focus:ring-1 focus:ring-fluent-blue disabled:bg-neutral-100 disabled:text-neutral-400">
-                            <option value="">-- 請先上傳檔案 --</option>
+                    <div id="column-selector-container" class="col-selector-box disabled">
+                        <label for="col-select" class="field-label">2. 選擇地址欄位</label>
+                        <select id="col-select" disabled class="select-input">
+                            <option value="">-- 請先匯入檔案 --</option>
                         </select>
                     </div>
                 </div>
 
-                <!-- Manual Tab (隱藏) -->
-                <div id="tab-manual" class="hidden space-y-3 fade-in">
-                    <div id="manual-points-list" class="space-y-3">
-                        <!-- JS 會在這裡動態產生輸入框 -->
-                    </div>
-                    
-                    <button onclick="addManualPoint()" class="mt-2 text-sm text-fluent-blue font-medium hover:bg-blue-50 px-4 py-2 rounded-md transition-colors flex items-center gap-2 border border-transparent hover:border-blue-100">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                <!-- Manual Tab -->
+                <div id="tab-manual" role="tabpanel" aria-labelledby="tab-manual-btn" class="tab-panel hidden">
+                    <div id="manual-points-list" class="manual-list"></div>
+                    <button type="button" id="add-point-btn" class="subtle-btn">
+                        <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
                         新增中途點
                     </button>
-                    <p class="text-xs text-neutral-400 mt-2 ml-1">提示：按住左側六點圖示可上下拖曳排序</p>
+                    <p class="helper-hint">提示：可直接從 Excel 複製多列地址並貼入任一欄位自動展開</p>
                 </div>
             </div>
 
             <!-- Footer Action -->
-            <div class="p-6 bg-white border-t border-neutral-100 flex flex-col items-center">
-                <div id="error-msg" class="w-full mb-4 p-3 bg-red-50 border border-red-100 text-red-700 rounded-md text-sm flex items-center gap-2 hidden">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
-                    <span id="error-text"></span>
+            <div class="card-footer">
+                <div id="status-msg" role="alert" aria-live="polite" class="alert-banner alert-error hidden">
+                    <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+                    <span id="status-text"></span>
                 </div>
-                
-                <button onclick="generateLink()" class="w-full sm:w-auto min-w-[200px] bg-fluent-blue hover:bg-fluent-hover text-white font-semibold py-2.5 px-6 rounded-md shadow-sm active:scale-95 transition-all duration-150 flex items-center justify-center gap-2">
+
+                <button type="button" id="generate-btn" class="btn-primary">
                     產生路徑網址
                 </button>
             </div>
-        </div>
+        </section>
 
         <!-- Result Card -->
-        <div id="result-card" class="bg-white rounded-xl shadow-[0_4px_12px_rgba(0,0,0,0.1)] border border-neutral-200 p-6 hidden fade-in">
-            <h3 class="font-semibold text-lg mb-4 flex items-center gap-2 text-neutral-800">
-                <svg class="text-green-600" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+        <section id="result-card" aria-live="polite" class="card card-elevated hidden">
+            <h2 class="result-header">
+                <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
                 產生成功
-            </h3>
-            
-            <div class="space-y-4">
+            </h2>
+
+            <div class="result-body">
                 <div>
-                    <label class="block text-sm font-semibold text-neutral-700 mb-1.5">預覽網址</label>
-                    <div class="flex gap-2">
-                        <input type="text" id="display-url" readonly class="flex-1 px-3 py-2 bg-neutral-50 border border-neutral-200 rounded-md text-neutral-600 text-sm font-mono truncate focus:outline-none select-all">
-                    </div>
+                    <label for="display-url" class="field-label">路線網址（可直接微調中文地址，開啟或複製時將自動重新編碼）</label>
+                    <input type="text" id="display-url" class="url-preview-input">
                 </div>
 
-                <div class="flex flex-col sm:flex-row gap-3 pt-2">
-                    <a id="open-link-btn" href="#" target="_blank" rel="noopener noreferrer" class="flex-1 inline-flex justify-center items-center gap-2 px-4 py-2 bg-fluent-blue text-white rounded-md font-medium hover:bg-fluent-hover transition-colors shadow-sm decoration-0">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                <div class="result-actions">
+                    <a id="open-link-btn" href="#" target="_blank" rel="noopener noreferrer" class="btn-primary">
+                        <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
                         在新分頁開啟
                     </a>
-                    <button id="copy-btn" onclick="copyToClipboard()" class="flex-1 inline-flex justify-center items-center gap-2 px-4 py-2 border border-neutral-300 rounded-md font-medium bg-white text-neutral-700 hover:bg-neutral-50 transition-all duration-200">
-                        <svg id="copy-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                    <button type="button" id="copy-btn" class="btn-secondary">
+                        <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
                         <span id="copy-text">複製網址</span>
                     </button>
                 </div>
             </div>
-        </div>
+        </section>
 
         <!-- Footer -->
-        <div class="text-center text-neutral-400 text-sm py-4 font-medium">
-            code with Gemini 3 PRO
-        </div>
-    </div>
+        <footer class="page-footer">
+            code with Gemini
+        </footer>
+    </main>
 
     <script>
-        // --- 狀態變數 ---
-        let currentTab = 'excel'; // 預設改為 excel
-        let manualPoints = [{ id: Date.now(), value: '' }];
-        let excelData = [];
-        let generatedUrlEncoded = '';
-        let isRoundTrip = false;
-        let dragStartIndex = -1;
-        const MAX_LOCATIONS = 24;
+        (function () {
+            'use strict';
 
-        // --- 初始化 ---
-        window.onload = function() {
-            renderManualPoints();
-        };
+            const MAX_LOCATIONS = 24;
+            const MAX_FILE_BYTES = 5 * 1024 * 1024; // 5 MB
+            const ALLOWED_EXTS = ['.xlsx', '.xls', '.csv'];
+            const BASE_URL = 'https://www.google.com.tw/maps/dir/';
 
-        // --- Tab 切換邏輯 ---
-        function switchTab(tabName) {
-            currentTab = tabName;
-            
-            const manualBtn = document.getElementById('tab-manual-btn');
-            const excelBtn = document.getElementById('tab-excel-btn');
-            const manualContent = document.getElementById('tab-manual');
-            const excelContent = document.getElementById('tab-excel');
+            let currentTab = 'excel';
+            let manualValues = [''];
+            let excelRows = [];
+            let isRoundTrip = false;
+            let copyResetTimer = null;
 
-            const activeClass = "pb-3 px-1 text-sm font-semibold border-b-2 border-fluent-blue text-fluent-blue transition-colors duration-200 flex items-center gap-2";
-            const inactiveClass = "pb-3 px-1 text-sm font-semibold border-b-2 border-transparent text-neutral-500 hover:text-neutral-700 transition-colors duration-200 flex items-center gap-2";
-
-            if (tabName === 'manual') {
-                manualBtn.className = activeClass;
-                excelBtn.className = inactiveClass;
-                manualContent.classList.remove('hidden');
-                excelContent.classList.add('hidden');
-            } else {
-                excelBtn.className = activeClass;
-                manualBtn.className = inactiveClass;
-                excelContent.classList.remove('hidden');
-                manualContent.classList.add('hidden');
-            }
-            hideError();
-        }
-
-        // --- 同起點 (來回) 邏輯 ---
-        function toggleRoundTrip() {
-            isRoundTrip = document.getElementById('round-trip-toggle').checked;
-            const endInput = document.getElementById('end-point');
+            // DOM 參照
             const startInput = document.getElementById('start-point');
-            
-            if (isRoundTrip) {
-                endInput.disabled = true;
-                endInput.value = startInput.value;
-                endInput.classList.add('bg-neutral-100');
-            } else {
-                endInput.disabled = false;
-                endInput.classList.remove('bg-neutral-100');
-                endInput.value = ''; // 關閉時清空，或保留原值視需求而定
-            }
-        }
-
-        function syncEndPoint() {
-            if (isRoundTrip) {
-                const startVal = document.getElementById('start-point').value;
-                document.getElementById('end-point').value = startVal;
-            }
-        }
-
-        // --- 手動輸入 + 拖曳排序邏輯 ---
-        function renderManualPoints() {
-            const container = document.getElementById('manual-points-list');
-            container.innerHTML = '';
-            
-            manualPoints.forEach((point, index) => {
-                const row = document.createElement('div');
-                row.className = 'flex gap-2 items-center group fade-in';
-                row.setAttribute('draggable', 'true');
-                row.dataset.index = index;
-                
-                // 拖曳事件綁定
-                row.addEventListener('dragstart', handleDragStart);
-                row.addEventListener('dragover', handleDragOver);
-                row.addEventListener('drop', handleDrop);
-                row.addEventListener('dragenter', handleDragEnter);
-                row.addEventListener('dragleave', handleDragLeave);
-
-                row.innerHTML = `
-                    <!-- 拖曳手把 (Grip) -->
-                    <div class="cursor-move text-neutral-300 hover:text-neutral-500 p-1" title="拖曳以排序">
-                         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="12" r="1"></circle><circle cx="9" cy="5" r="1"></circle><circle cx="9" cy="19" r="1"></circle><circle cx="15" cy="12" r="1"></circle><circle cx="15" cy="5" r="1"></circle><circle cx="15" cy="19" r="1"></circle></svg>
-                    </div>
-
-                    <div class="w-6 h-6 rounded-full bg-neutral-200 text-neutral-500 flex items-center justify-center text-xs font-medium shrink-0 select-none">
-                        ${index + 1}
-                    </div>
-                    <input 
-                        type="text" 
-                        value="${point.value}" 
-                        oninput="updatePoint(${point.id}, this.value)"
-                        placeholder="中途點 ${index + 1}"
-                        class="w-full px-3 py-2 bg-white border border-neutral-300 rounded-md text-neutral-900 placeholder-neutral-400 focus:outline-none focus:border-fluent-blue focus:ring-1 focus:ring-fluent-blue transition-all duration-200"
-                    >
-                    <button 
-                        onclick="removePoint(${point.id})"
-                        class="p-2 text-neutral-400 hover:text-red-600 hover:bg-red-50 rounded-md transition-colors"
-                        title="移除此地點"
-                    >
-                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
-                    </button>
-                `;
-                container.appendChild(row);
-            });
-        }
-
-        // --- Drag & Drop Handlers ---
-        function handleDragStart(e) {
-            dragStartIndex = +this.dataset.index;
-            e.dataTransfer.effectAllowed = 'move';
-            setTimeout(() => this.classList.add('opacity-50'), 0);
-        }
-
-        function handleDragOver(e) {
-            e.preventDefault();
-            e.dataTransfer.dropEffect = 'move';
-            return false;
-        }
-
-        function handleDragEnter(e) {
-            this.classList.add('border-fluent-blue', 'border-dashed', 'bg-neutral-50');
-        }
-
-        function handleDragLeave(e) {
-            this.classList.remove('border-fluent-blue', 'border-dashed', 'bg-neutral-50');
-        }
-
-        function handleDrop(e) {
-            e.stopPropagation();
-            
-            const dragEndIndex = +this.dataset.index;
-            
-            if (dragStartIndex !== dragEndIndex) {
-                const items = [...manualPoints];
-                const [reorderedItem] = items.splice(dragStartIndex, 1);
-                items.splice(dragEndIndex, 0, reorderedItem);
-                manualPoints = items;
-                renderManualPoints();
-            } else {
-                this.classList.remove('opacity-50');
-                this.classList.remove('border-fluent-blue', 'border-dashed', 'bg-neutral-50');
-                renderManualPoints();
-            }
-            
-            return false;
-        }
-
-        function addManualPoint() {
-            if (manualPoints.length + 2 >= MAX_LOCATIONS) {
-                showError(`最多只能設定 ${MAX_LOCATIONS} 個地點（含起點/終點）。`);
-                return;
-            }
-            manualPoints.push({ id: Date.now(), value: '' });
-            renderManualPoints();
-        }
-
-        function removePoint(id) {
-            manualPoints = manualPoints.filter(p => p.id !== id);
-            renderManualPoints();
-        }
-
-        function updatePoint(id, value) {
-            const point = manualPoints.find(p => p.id === id);
-            if (point) point.value = value;
-        }
-
-        // --- Excel 處理邏輯 ---
-        document.getElementById('excel-upload').addEventListener('change', function(e) {
-            const file = e.target.files[0];
-            if (!file) return;
-
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                try {
-                    const data = new Uint8Array(e.target.result);
-                    const workbook = XLSX.read(data, {type: 'array'});
-                    const firstSheetName = workbook.SheetNames[0];
-                    const worksheet = workbook.Sheets[firstSheetName];
-                    const json = XLSX.utils.sheet_to_json(worksheet, { header: 1 });
-
-                    if (json.length === 0) {
-                        showError('Excel 檔案為空或格式不符！');
-                        return;
-                    }
-
-                    // 切換介面狀態：隱藏上傳區，顯示檔案卡片
-                    document.getElementById('upload-area').classList.add('hidden');
-                    document.getElementById('file-artifact').classList.remove('hidden');
-                    document.getElementById('file-name-text').textContent = file.name;
-                    
-                    // 啟用欄位選擇
-                    const select = document.getElementById('col-select');
-                    select.innerHTML = '<option value="">-- 請選擇 --</option>';
-                    select.disabled = false;
-                    document.getElementById('column-selector-container').classList.remove('opacity-50', 'pointer-events-none');
-
-                    const headers = json[0] || [];
-                    headers.forEach((header, index) => {
-                        const option = document.createElement('option');
-                        option.value = index;
-                        option.textContent = `第 ${String.fromCharCode(65 + index)} 欄: ${header || '(空)'}`;
-                        select.appendChild(option);
-                    });
-
-                    // 儲存資料
-                    excelData = json.slice(1); 
-                    hideError();
-
-                } catch (error) {
-                    console.error(error);
-                    showError('讀取檔案失敗，請確認格式是否正確 (.xlsx, .xls, .csv)');
-                }
-            };
-            reader.readAsArrayBuffer(file);
-        });
-
-        // --- 清空/刪除檔案 ---
-        function clearFile() {
-            // 清空資料
-            excelData = [];
-            document.getElementById('excel-upload').value = '';
-            
-            // 恢復介面狀態
-            document.getElementById('upload-area').classList.remove('hidden');
-            document.getElementById('file-artifact').classList.add('hidden');
-            
-            // 重置欄位選擇
-            const select = document.getElementById('col-select');
-            select.innerHTML = '<option value="">-- 請先上傳檔案 --</option>';
-            select.disabled = true;
-            document.getElementById('column-selector-container').classList.add('opacity-50', 'pointer-events-none');
-            
-            hideError();
-        }
-
-        // --- 核心：產生網址 ---
-        function generateLink() {
-            hideError();
-            const startPoint = document.getElementById('start-point').value.trim();
-            const endPoint = document.getElementById('end-point').value.trim();
-
-            if (!startPoint || !endPoint) {
-                showError('未輸入起訖地點，請確認已填寫起點與終點。');
-                return;
-            }
-
-            let midPoints = [];
-            if (currentTab === 'manual') {
-                midPoints = manualPoints.map(p => p.value.trim()).filter(v => v !== '');
-            } else {
-                const colIdx = document.getElementById('col-select').value;
-                if (colIdx === '') {
-                    showError('請先選擇包含地址的 Excel 欄位');
-                    return;
-                }
-                midPoints = excelData
-                    .map(row => row[colIdx])
-                    .filter(cell => cell != null && cell.toString().trim() !== '')
-                    .map(cell => cell.toString().trim());
-            }
-
-            let allAddresses = [startPoint, ...midPoints, endPoint].filter(a => a);
-
-            if (allAddresses.length < 2) {
-                showError('請至少提供兩個有效地點（起點/終點或中途點）。');
-                return;
-            }
-
-            if (allAddresses.length > MAX_LOCATIONS) {
-                alert(`地點超過 ${MAX_LOCATIONS} 個，將只取前 ${MAX_LOCATIONS} 個地點。`);
-                allAddresses = allAddresses.slice(0, MAX_LOCATIONS);
-            }
-
-            const baseUrl = 'https://www.google.com.tw/maps/dir/';
-            generatedUrlEncoded = baseUrl + allAddresses.map(addr => encodeURIComponent(addr)).join('/');
-            const displayUrl = baseUrl + allAddresses.join('/');
-
-            // 顯示結果
-            document.getElementById('result-card').classList.remove('hidden');
-            document.getElementById('display-url').value = displayUrl;
-            document.getElementById('open-link-btn').href = generatedUrlEncoded;
-            
-            // 重置複製按鈕
+            const endInput = document.getElementById('end-point');
+            const roundTripToggle = document.getElementById('round-trip-toggle');
+            const tabExcelBtn = document.getElementById('tab-excel-btn');
+            const tabManualBtn = document.getElementById('tab-manual-btn');
+            const tabExcelPanel = document.getElementById('tab-excel');
+            const tabManualPanel = document.getElementById('tab-manual');
+            const uploadArea = document.getElementById('upload-area');
+            const excelUpload = document.getElementById('excel-upload');
+            const fileArtifact = document.getElementById('file-artifact');
+            const fileNameText = document.getElementById('file-name-text');
+            const clearFileBtn = document.getElementById('clear-file-btn');
+            const colContainer = document.getElementById('column-selector-container');
+            const colSelect = document.getElementById('col-select');
+            const manualList = document.getElementById('manual-points-list');
+            const addPointBtn = document.getElementById('add-point-btn');
+            const statusMsg = document.getElementById('status-msg');
+            const statusText = document.getElementById('status-text');
+            const generateBtn = document.getElementById('generate-btn');
+            const resultCard = document.getElementById('result-card');
+            const displayUrlInput = document.getElementById('display-url');
+            const openLinkBtn = document.getElementById('open-link-btn');
             const copyBtn = document.getElementById('copy-btn');
             const copyText = document.getElementById('copy-text');
-            copyBtn.className = "flex-1 inline-flex justify-center items-center gap-2 px-4 py-2 border border-neutral-300 rounded-md font-medium bg-white text-neutral-700 hover:bg-neutral-50 transition-all duration-200";
-            copyText.textContent = "複製網址";
-        }
 
-        // --- 複製功能 ---
-        async function copyToClipboard() {
-            if (!generatedUrlEncoded) return;
-            try {
-                await navigator.clipboard.writeText(generatedUrlEncoded);
-                
-                const copyBtn = document.getElementById('copy-btn');
-                const copyText = document.getElementById('copy-text');
-                
-                // 切換成成功樣式
-                copyBtn.className = "flex-1 inline-flex justify-center items-center gap-2 px-4 py-2 border border-green-200 bg-green-50 text-green-700 rounded-md font-medium transition-all duration-200";
-                copyText.textContent = "已複製！";
-                
-                setTimeout(() => {
-                    copyBtn.className = "flex-1 inline-flex justify-center items-center gap-2 px-4 py-2 border border-neutral-300 rounded-md font-medium bg-white text-neutral-700 hover:bg-neutral-50 transition-all duration-200";
-                    copyText.textContent = "複製網址";
-                }, 2000);
-            } catch (err) {
-                showError('複製失敗，請手動選取複製。');
+            function showStatus(msg, type = 'error') {
+                statusText.textContent = msg;
+                statusMsg.className = `alert-banner ${type === 'warn' ? 'alert-warn' : 'alert-error'}`;
             }
-        }
 
-        // --- 錯誤處理輔助 ---
-        function showError(msg) {
-            const el = document.getElementById('error-msg');
-            const text = document.getElementById('error-text');
-            text.textContent = msg;
-            el.classList.remove('hidden');
-        }
+            function hideStatus() {
+                statusMsg.classList.add('hidden');
+                statusText.textContent = '';
+            }
 
-        function hideError() {
-            document.getElementById('error-msg').classList.add('hidden');
-        }
+            // 任何上游設定更動時，清除已產生的舊網址避免誤用
+            function invalidateResult() {
+                if (!resultCard.classList.contains('hidden')) {
+                    resultCard.classList.add('hidden');
+                    displayUrlInput.value = '';
+                    openLinkBtn.href = '#';
+                }
+            }
 
-    </script>
+            // 將可能包含中文或微調後的網址統一轉為標準 URL 編碼網址
+            function buildEncodedUrlFromDisplay(rawUrl) {
+                const trimmed = rawUrl.trim();
+                if (!trimmed.startsWith(BASE_URL)) {
+                    return trimmed;
+                }
+                const pathPart = trimmed.slice(BASE_URL.length);
+                if (!pathPart) return BASE_URL;
+                const segments = pathPart.split('/').filter(s => s.trim() !== '').map(seg => {
+                    try {
+                        return encodeURIComponent(decodeURIComponent(seg.trim()));
+                    } catch {
+                        return encodeURIComponent(seg.trim());
+                    }
+                });
+                return BASE_URL + segments.join('/');
+            }
+
+            function syncEncodedHref() {
+                const encoded = buildEncodedUrlFromDisplay(displayUrlInput.value);
+                openLinkBtn.href = encoded;
+                return encoded;
+            }
+
+            // Tab 切換
+            function switchTab(tabName) {
+                if (currentTab === tabName) return;
+                currentTab = tabName;
+                const isExcel = tabName === 'excel';
+                tabExcelBtn.setAttribute('aria-selected', String(isExcel));
+                tabManualBtn.setAttribute('aria-selected', String(!isExcel));
+                tabExcelPanel.classList.toggle('hidden', !isExcel);
+                tabManualPanel.classList.toggle('hidden', isExcel);
+                hideStatus();
+                invalidateResult();
+            }
+
+            // 同起點切換
+            function handleRoundTripChange() {
+                isRoundTrip = roundTripToggle.checked;
+                if (isRoundTrip) {
+                    endInput.disabled = true;
+                    endInput.value = startInput.value;
+                } else {
+                    endInput.disabled = false;
+                    endInput.value = '';
+                }
+                invalidateResult();
+            }
+
+            // 安全建立手動輸入列（全採 DOM 屬性賦值，杜絕 innerHTML 注入與截斷）
+            function renderManualPoints() {
+                manualList.replaceChildren();
+                manualValues.forEach((val, idx) => {
+                    const row = document.createElement('div');
+                    row.className = 'manual-row';
+
+                    const badge = document.createElement('div');
+                    badge.className = 'index-badge';
+                    badge.textContent = String(idx + 1);
+
+                    const input = document.createElement('input');
+                    input.type = 'text';
+                    input.className = 'text-input';
+                    input.placeholder = `中途點 ${idx + 1}`;
+                    input.value = val;
+                    input.setAttribute('aria-label', `中途點 ${idx + 1}`);
+
+                    input.addEventListener('input', () => {
+                        manualValues[idx] = input.value;
+                        invalidateResult();
+                    });
+
+                    // 支援從 Excel 複製多列直接貼入展開
+                    input.addEventListener('paste', (e) => {
+                        const pasted = (e.clipboardData || window.clipboardData)?.getData('text') || '';
+                        const lines = pasted.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+                        if (lines.length <= 1) return;
+
+                        e.preventDefault();
+                        const maxMid = getMaxMidPoints();
+                        const before = manualValues.slice(0, idx);
+                        const after = manualValues.slice(idx + 1);
+                        const merged = [...before, ...lines, ...after];
+
+                        if (merged.length > maxMid) {
+                            manualValues = merged.slice(0, maxMid);
+                            showStatus(`貼上資料超過上限，已保留前 ${maxMid} 個中途點（含起訖共 ${MAX_LOCATIONS} 點）。`, 'warn');
+                        } else {
+                            manualValues = merged;
+                            hideStatus();
+                        }
+                        invalidateResult();
+                        renderManualPoints();
+                    });
+
+                    const delBtn = document.createElement('button');
+                    delBtn.type = 'button';
+                    delBtn.className = 'icon-btn';
+                    delBtn.title = '移除此地點';
+                    delBtn.setAttribute('aria-label', `移除中途點 ${idx + 1}`);
+                    delBtn.innerHTML = '<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4c1 0 2 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>';
+                    delBtn.addEventListener('click', () => {
+                        if (manualValues.length === 1) {
+                            manualValues[0] = '';
+                        } else {
+                            manualValues.splice(idx, 1);
+                        }
+                        invalidateResult();
+                        renderManualPoints();
+                    });
+
+                    row.append(badge, input, delBtn);
+                    manualList.appendChild(row);
+                });
+            }
+
+            function getMaxMidPoints() {
+                const fixedCount = (startInput.value.trim() ? 1 : 0) + (endInput.value.trim() ? 1 : 0);
+                return Math.max(0, MAX_LOCATIONS - fixedCount);
+            }
+
+            function addManualPoint() {
+                const maxMid = getMaxMidPoints();
+                if (manualValues.length >= maxMid) {
+                    showStatus(`最多只能設定 ${MAX_LOCATIONS} 個地點（含起點與終點）。`);
+                    return;
+                }
+                hideStatus();
+                manualValues.push('');
+                invalidateResult();
+                renderManualPoints();
+                const inputs = manualList.querySelectorAll('input');
+                if (inputs.length) inputs[inputs.length - 1].focus();
+            }
+
+            // Excel 匯入與驗證
+            function handleFileSelect(file) {
+                if (!file) return;
+                hideStatus();
+                invalidateResult();
+
+                const lowerName = file.name.toLowerCase();
+                const validExt = ALLOWED_EXTS.some(ext => lowerName.endsWith(ext));
+                if (!validExt) {
+                    excelUpload.value = '';
+                    showStatus('不支援的檔案格式，請匯入 .xlsx、.xls 或 .csv 檔案。');
+                    return;
+                }
+
+                if (file.size > MAX_FILE_BYTES) {
+                    excelUpload.value = '';
+                    showStatus('檔案大小超過 5 MB 上限，請精簡後再匯入。');
+                    return;
+                }
+
+                if (typeof XLSX === 'undefined') {
+                    showStatus('找不到本地 Excel 解析程式 (xlsx.full.min.js)，請確認檔案是否與本頁放置於同一目錄。');
+                    return;
+                }
+
+                const reader = new FileReader();
+                reader.onerror = function () {
+                    excelUpload.value = '';
+                    showStatus('檔案讀取失敗，請確認檔案未受損或被其他程式鎖定。');
+                };
+
+                reader.onload = function (evt) {
+                    try {
+                        const data = new Uint8Array(evt.target.result);
+                        const workbook = XLSX.read(data, { type: 'array' });
+                        if (!workbook.SheetNames || workbook.SheetNames.length === 0) {
+                            throw new Error('EMPTY_WORKBOOK');
+                        }
+                        const worksheet = workbook.Sheets[workbook.SheetNames[0]];
+                        const json = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: '' });
+
+                        if (!Array.isArray(json) || json.length < 2) {
+                            excelUpload.value = '';
+                            showStatus('Excel 檔案內容不足（至少需包含標題列與一筆資料）。');
+                            return;
+                        }
+
+                        const headers = json[0] || [];
+                        colSelect.replaceChildren();
+                        const defaultOpt = document.createElement('option');
+                        defaultOpt.value = '';
+                        defaultOpt.textContent = '-- 請選擇 --';
+                        colSelect.appendChild(defaultOpt);
+
+                        headers.forEach((header, idx) => {
+                            const opt = document.createElement('option');
+                            opt.value = String(idx);
+                            const colLetter = String.fromCharCode(65 + idx);
+                            const labelText = String(header).trim() || '(空)';
+                            opt.textContent = `第 ${colLetter} 欄: ${labelText}`;
+                            colSelect.appendChild(opt);
+                        });
+
+                        excelRows = json.slice(1);
+                        fileNameText.textContent = file.name;
+                        uploadArea.classList.add('hidden');
+                        fileArtifact.classList.remove('hidden');
+                        colSelect.disabled = false;
+                        colContainer.classList.remove('disabled');
+                    } catch (err) {
+                        excelUpload.value = '';
+                        showStatus('解析檔案失敗，請確認檔案為有效的 Excel 或 CSV 格式。');
+                    }
+                };
+
+                reader.readAsArrayBuffer(file);
+            }
+
+            function clearFile() {
+                excelRows = [];
+                excelUpload.value = '';
+                uploadArea.classList.remove('hidden');
+                fileArtifact.classList.add('hidden');
+                colSelect.replaceChildren();
+                const opt = document.createElement('option');
+                opt.value = '';
+                opt.textContent = '-- 請先匯入檔案 --';
+                colSelect.appendChild(opt);
+                colSelect.disabled = true;
+                colContainer.classList.add('disabled');
+                hideStatus();
+                invalidateResult();
+            }
+
+            // 產生路徑網址（保留起點與終點，僅限制中途點上限）
+            function generateLink() {
+                hideStatus();
+                const startPoint = startInput.value.trim();
+                const endPoint = endInput.value.trim();
+
+                if (!startPoint || !endPoint) {
+                    showStatus('未輸入起訖地點，請確認已填寫起點與終點。');
+                    return;
+                }
+
+                let midPoints = [];
+                if (currentTab === 'manual') {
+                    midPoints = manualValues.map(v => v.trim()).filter(Boolean);
+                } else {
+                    const colIdxStr = colSelect.value;
+                    if (colIdxStr === '') {
+                        showStatus('請先選擇包含地址的 Excel 欄位。');
+                        return;
+                    }
+                    const colIdx = Number(colIdxStr);
+                    midPoints = excelRows
+                        .map(row => (Array.isArray(row) ? row[colIdx] : ''))
+                        .map(cell => (cell == null ? '' : String(cell).trim()))
+                        .filter(Boolean);
+                }
+
+                const maxMidAllowed = MAX_LOCATIONS - 2; // 扣除起點與終點
+                if (midPoints.length > maxMidAllowed) {
+                    const originalTotal = midPoints.length + 2;
+                    midPoints = midPoints.slice(0, maxMidAllowed);
+                    showStatus(`總地點數（${originalTotal} 個）超過 ${MAX_LOCATIONS} 個上限，已保留起點與終點，並取前 ${maxMidAllowed} 個中途點。`, 'warn');
+                }
+
+                const allAddresses = [startPoint, ...midPoints, endPoint];
+                const displayUrl = BASE_URL + allAddresses.join('/');
+                const encodedUrl = BASE_URL + allAddresses.map(addr => encodeURIComponent(addr)).join('/');
+
+                displayUrlInput.value = displayUrl;
+                openLinkBtn.href = encodedUrl;
+                resultCard.classList.remove('hidden');
+
+                resetCopyButton();
+                resultCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+
+            function resetCopyButton() {
+                if (copyResetTimer) {
+                    clearTimeout(copyResetTimer);
+                    copyResetTimer = null;
+                }
+                copyBtn.classList.remove('copied');
+                copyText.textContent = '複製網址';
+            }
+
+            async function copyToClipboard() {
+                const encodedUrl = syncEncodedHref();
+                if (!encodedUrl) return;
+                try {
+                    await navigator.clipboard.writeText(encodedUrl);
+                    copyBtn.classList.add('copied');
+                    copyText.textContent = '已複製！';
+                    if (copyResetTimer) clearTimeout(copyResetTimer);
+                    copyResetTimer = setTimeout(resetCopyButton, 2000);
+                } catch {
+                    showStatus('剪貼簿寫入失敗，請確認瀏覽器權限或手動選取網址複製。');
+                }
+            }
+
+            // 事件綁定
+            startInput.addEventListener('input', () => {
+                if (isRoundTrip) {
+                    endInput.value = startInput.value;
+                }
+                invalidateResult();
+            });
+
+            endInput.addEventListener('input', invalidateResult);
+            roundTripToggle.addEventListener('change', handleRoundTripChange);
+            tabExcelBtn.addEventListener('click', () => switchTab('excel'));
+            tabManualBtn.addEventListener('click', () => switchTab('manual'));
+
+            excelUpload.addEventListener('change', (e) => handleFileSelect(e.target.files[0]));
+            uploadArea.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                uploadArea.classList.add('drag-over');
+            });
+            uploadArea.addEventListener('dragleave', () => uploadArea.classList.remove('drag-over'));
+            uploadArea.addEventListener('drop', () => uploadArea.classList.remove('drag-over'));
+
+            clearFileBtn.addEventListener('click', clearFile);
+            colSelect.addEventListener('change', () => {
+                hideStatus();
+                invalidateResult();
+            });
+
+            addPointBtn.addEventListener('click', addManualPoint);
+            generateBtn.addEventListener('click', generateLink);
+
+            // 使用者直接在結果欄修改中文地址時，同步更新「在新分頁開啟」的編碼連結
+            displayUrlInput.addEventListener('input', syncEncodedHref);
+            copyBtn.addEventListener('click', copyToClipboard);
+
+            // 初始化
+            renderManualPoints();
+        })();
+    <\/script>
 </body>
 </html>
