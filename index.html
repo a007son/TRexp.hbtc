@@ -1065,7 +1065,7 @@
                             throw new Error('EMPTY_WORKBOOK');
                         }
                         const worksheet = workbook.Sheets[workbook.SheetNames[0]];
-                        const json = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: '' });
+                        const json = XLSX.utils.sheet_to_json(worksheet, { header: 1 });
 
                         if (!Array.isArray(json) || json.length < 2) {
                             excelUpload.value = '';
@@ -1074,22 +1074,34 @@
                         }
 
                         const headers = json[0] || [];
+                        const rows = json.slice(1);
+                        // 找出最後一個有標題或資料的欄位索引，略過尾部空白格式欄
+                        let lastValidCol = headers.length - 1;
+                        while (lastValidCol >= 0) {
+                            const hasHeader = headers[lastValidCol] != null && String(headers[lastValidCol]).trim() !== '';
+                            const hasData = rows.some(r => Array.isArray(r) && r[lastValidCol] != null && String(r[lastValidCol]).trim() !== '');
+                            if (hasHeader || hasData) break;
+                            lastValidCol--;
+                        }
+
                         colSelect.replaceChildren();
                         const defaultOpt = document.createElement('option');
                         defaultOpt.value = '';
                         defaultOpt.textContent = '-- 請選擇 --';
                         colSelect.appendChild(defaultOpt);
 
-                        headers.forEach((header, idx) => {
+                        for (let idx = 0; idx <= lastValidCol; idx++) {
                             const opt = document.createElement('option');
                             opt.value = String(idx);
                             const colLetter = String.fromCharCode(65 + idx);
-                            const labelText = String(header).trim() || '(空)';
+                            const labelText = headers[idx] != null && String(headers[idx]).trim() !== ''
+                                ? String(headers[idx]).trim()
+                                : '(空)';
                             opt.textContent = `第 ${colLetter} 欄: ${labelText}`;
                             colSelect.appendChild(opt);
-                        });
+                        }
 
-                        excelRows = json.slice(1);
+                        excelRows = rows;
                         fileNameText.textContent = file.name;
                         uploadArea.classList.add('hidden');
                         fileArtifact.classList.remove('hidden');
