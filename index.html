@@ -58,20 +58,18 @@
             justify-content: center;
         }
 
-        /* Fluent Icon 統一規範與中文字體基線視覺置中校正 */
+        /* Fluent Icon 統一規範與基線垂直置中微調 */
         .f-icon {
             font-family: var(--font-icon);
             font-style: normal;
             font-weight: 400;
-            width: 1em;
-            height: 1em;
             line-height: 1;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            flex-shrink: 0;
             vertical-align: middle;
-            transform: translateY(-0.04em);
+            flex-shrink: 0;
+            transform: translateY(-0.5px);
             user-select: none;
             -webkit-font-smoothing: antialiased;
         }
@@ -121,17 +119,17 @@
             display: flex;
             flex-wrap: wrap;
             justify-content: center;
+            align-items: center;
             gap: 16px;
             font-size: 12px;
-            line-height: 1.2;
             color: var(--color-text-secondary);
         }
 
         .badge-item {
             display: inline-flex;
             align-items: center;
-            justify-content: center;
             gap: 5px;
+            line-height: 1;
         }
 
         .badge-item .f-icon {
@@ -199,7 +197,7 @@
             position: absolute;
             left: 12px;
             top: 50%;
-            transform: translateY(-52%);
+            transform: translateY(-50%);
             color: var(--color-text-secondary);
             pointer-events: none;
             font-size: 15px;
@@ -312,6 +310,7 @@
             padding: 24px 24px 0;
             border-bottom: 1px solid var(--color-border-subtle);
             display: flex;
+            align-items: center;
             gap: 24px;
         }
 
@@ -323,7 +322,7 @@
             font-family: inherit;
             font-size: 14px;
             font-weight: 600;
-            line-height: 1.2;
+            line-height: 1;
             color: var(--color-text-secondary);
             cursor: pointer;
             display: inline-flex;
@@ -406,7 +405,6 @@
 
         .upload-visual .f-icon {
             font-size: 28px;
-            transform: none;
         }
 
         .upload-zone:hover .upload-visual {
@@ -454,10 +452,6 @@
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
-        }
-
-        .file-icon-box .f-icon {
-            transform: none;
         }
 
         .file-meta {
@@ -526,7 +520,6 @@
             cursor: grab;
             padding: 4px 2px;
             font-size: 15px;
-            transform: none;
             transition: color 0.15s ease;
         }
 
@@ -568,10 +561,6 @@
             justify-content: center;
             flex-shrink: 0;
             transition: background-color 0.15s ease, color 0.15s ease;
-        }
-
-        .icon-btn .f-icon {
-            transform: none;
         }
 
         .icon-btn:hover {
@@ -853,7 +842,7 @@
                     <span>從 Excel 匯入</span>
                 </button>
                 <button type="button" role="tab" id="tab-manual-btn" aria-selected="false" aria-controls="tab-manual" class="tab-btn">
-                    <i class="f-icon" aria-hidden="true">&#xE710;</i>
+                    <i class="f-icon" aria-hidden="true">&#xEE56;</i>
                     <span>手動輸入</span>
                 </button>
             </div>
@@ -958,7 +947,7 @@
 
         <!-- Footer -->
         <footer class="page-footer">
-            code with Gemini 3 PRO & 4 Hydrogen
+            code with Gemini 3 PRO &amp; 4 Hydrogen
         </footer>
     </main>
 
@@ -1123,6 +1112,7 @@
                     row.className = 'manual-row';
                     row.dataset.index = String(idx);
 
+                    // 拖曳手把（僅在按住手把時才啟用 draggable，避免影響 input 選字）
                     const handle = document.createElement('i');
                     handle.className = 'f-icon drag-handle';
                     handle.textContent = '\uE784';
@@ -1275,7 +1265,7 @@
 
                 if (file.size > MAX_FILE_BYTES) {
                     excelUpload.value = '';
-                    showStatus('檔案大小超過 5 MB 上限。');
+                    showStatus('檔案大小超過 5 MB 上限，請精簡後再匯入。');
                     return;
                 }
 
@@ -1341,7 +1331,7 @@
                         colContainer.classList.remove('disabled');
                     } catch (err) {
                         excelUpload.value = '';
-                        showStatus('解析檔案失敗，請確認檔案為有效的 Excel 檔案或 CSV 格式。');
+                        showStatus('解析檔案失敗，請確認檔案為有效的 Excel 或 CSV 格式。');
                     }
                 };
 
