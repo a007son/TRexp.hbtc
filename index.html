@@ -39,6 +39,8 @@
             --font-sans: "Segoe UI", "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, sans-serif;
             --font-mono: "Cascadia Code", Consolas, "Courier New", monospace;
             --font-icon: "Segoe Fluent Icons", "Segoe MDL2 Assets", sans-serif;
+            /* 光學校正預設值（依上下文覆寫） */
+            --icon-offset-y: 0px;
         }
 
         *, *::before, *::after {
@@ -58,18 +60,19 @@
             justify-content: center;
         }
 
-        /* Fluent Icon 統一規範與基線垂直置中微調 */
+        /* 獨立 1em × 1em 圖形容器 + 上下文光學垂直微調 */
         .f-icon {
             font-family: var(--font-icon);
             font-style: normal;
             font-weight: 400;
+            width: 1em;
+            height: 1em;
             line-height: 1;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            vertical-align: middle;
             flex-shrink: 0;
-            transform: translateY(-0.5px);
+            transform: translateY(var(--icon-offset-y, 0px));
             user-select: none;
             -webkit-font-smoothing: antialiased;
         }
@@ -89,6 +92,7 @@
         }
 
         .header-title-row {
+            --icon-offset-y: 1px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -116,6 +120,7 @@
         }
 
         .header-badges {
+            --icon-offset-y: 0.5px;
             display: flex;
             flex-wrap: wrap;
             justify-content: center;
@@ -129,7 +134,7 @@
             display: inline-flex;
             align-items: center;
             gap: 5px;
-            line-height: 1;
+            line-height: 1.2;
         }
 
         .badge-item .f-icon {
@@ -188,6 +193,7 @@
         }
 
         .input-wrapper {
+            --icon-offset-y: 0.5px;
             position: relative;
             display: flex;
             align-items: center;
@@ -196,8 +202,6 @@
         .input-icon {
             position: absolute;
             left: 12px;
-            top: 50%;
-            transform: translateY(-50%);
             color: var(--color-text-secondary);
             pointer-events: none;
             font-size: 15px;
@@ -253,7 +257,7 @@
 
         .switch-text {
             font-size: 12px;
-            line-height: 1;
+            line-height: 1.2;
             color: var(--color-text-secondary);
         }
 
@@ -307,6 +311,7 @@
 
         /* Tabs */
         .tabs-nav {
+            --icon-offset-y: 0.5px;
             padding: 24px 24px 0;
             border-bottom: 1px solid var(--color-border-subtle);
             display: flex;
@@ -322,7 +327,7 @@
             font-family: inherit;
             font-size: 14px;
             font-weight: 600;
-            line-height: 1;
+            line-height: 1.2;
             color: var(--color-text-secondary);
             cursor: pointer;
             display: inline-flex;
@@ -470,6 +475,7 @@
         }
 
         .file-status {
+            --icon-offset-y: 0.5px;
             font-size: 12px;
             line-height: 1.2;
             color: var(--color-excel);
@@ -518,7 +524,8 @@
         .drag-handle {
             color: #A19F9D;
             cursor: grab;
-            padding: 4px 2px;
+            width: 20px;
+            height: 24px;
             font-size: 15px;
             transition: color 0.15s ease;
         }
@@ -569,6 +576,7 @@
         }
 
         .subtle-btn {
+            --icon-offset-y: 0.5px;
             align-self: flex-start;
             background: none;
             border: 1px solid transparent;
@@ -578,7 +586,7 @@
             font-family: inherit;
             font-size: 14px;
             font-weight: 600;
-            line-height: 1;
+            line-height: 1.2;
             color: var(--color-brand-primary);
             cursor: pointer;
             display: inline-flex;
@@ -598,6 +606,7 @@
         }
 
         .helper-hint {
+            --icon-offset-y: 0.5px;
             margin: 0;
             font-size: 12px;
             line-height: 1.4;
@@ -624,6 +633,7 @@
         }
 
         .alert-banner {
+            --icon-offset-y: 0.5px;
             width: 100%;
             padding: 10px 14px;
             border-radius: var(--radius-sm);
@@ -651,6 +661,7 @@
         }
 
         .btn-primary {
+            --icon-offset-y: 0.5px;
             width: 100%;
             min-width: 200px;
             height: 40px;
@@ -662,7 +673,7 @@
             font-family: inherit;
             font-size: 14px;
             font-weight: 600;
-            line-height: 1;
+            line-height: 1.2;
             text-decoration: none;
             cursor: pointer;
             display: inline-flex;
@@ -692,6 +703,7 @@
         }
 
         .btn-secondary {
+            --icon-offset-y: 0.5px;
             flex: 1;
             height: 40px;
             padding: 0 16px;
@@ -702,7 +714,7 @@
             font-family: inherit;
             font-size: 14px;
             font-weight: 600;
-            line-height: 1;
+            line-height: 1.2;
             cursor: pointer;
             display: inline-flex;
             align-items: center;
@@ -728,6 +740,7 @@
 
         /* Result Card */
         .result-header {
+            --icon-offset-y: 1px;
             margin: 0 0 16px;
             font-size: 18px;
             font-weight: 600;
@@ -1265,7 +1278,7 @@
 
                 if (file.size > MAX_FILE_BYTES) {
                     excelUpload.value = '';
-                    showStatus('檔案大小超過 5 MB 上限，請精簡後再匯入。');
+                    showStatus('檔案大小超過 5 MB 上限。');
                     return;
                 }
 
