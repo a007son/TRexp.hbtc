@@ -58,15 +58,20 @@
             justify-content: center;
         }
 
-        /* Fluent Icon 統一規範 */
+        /* Fluent Icon 統一規範與中文字體基線視覺置中校正 */
         .f-icon {
             font-family: var(--font-icon);
             font-style: normal;
             font-weight: 400;
+            width: 1em;
+            height: 1em;
             line-height: 1;
             display: inline-flex;
             align-items: center;
             justify-content: center;
+            flex-shrink: 0;
+            vertical-align: middle;
+            transform: translateY(-0.04em);
             user-select: none;
             -webkit-font-smoothing: antialiased;
         }
@@ -101,6 +106,7 @@
             margin: 0;
             font-size: 28px;
             font-weight: 700;
+            line-height: 1.2;
             letter-spacing: -0.01em;
             color: var(--color-text-primary);
         }
@@ -117,12 +123,14 @@
             justify-content: center;
             gap: 16px;
             font-size: 12px;
+            line-height: 1.2;
             color: var(--color-text-secondary);
         }
 
         .badge-item {
             display: inline-flex;
             align-items: center;
+            justify-content: center;
             gap: 5px;
         }
 
@@ -190,6 +198,8 @@
         .input-icon {
             position: absolute;
             left: 12px;
+            top: 50%;
+            transform: translateY(-52%);
             color: var(--color-text-secondary);
             pointer-events: none;
             font-size: 15px;
@@ -245,6 +255,7 @@
 
         .switch-text {
             font-size: 12px;
+            line-height: 1;
             color: var(--color-text-secondary);
         }
 
@@ -312,10 +323,12 @@
             font-family: inherit;
             font-size: 14px;
             font-weight: 600;
+            line-height: 1.2;
             color: var(--color-text-secondary);
             cursor: pointer;
             display: inline-flex;
             align-items: center;
+            justify-content: center;
             gap: 8px;
             transition: color 0.15s ease, border-color 0.15s ease;
         }
@@ -393,6 +406,7 @@
 
         .upload-visual .f-icon {
             font-size: 28px;
+            transform: none;
         }
 
         .upload-zone:hover .upload-visual {
@@ -442,6 +456,10 @@
             flex-shrink: 0;
         }
 
+        .file-icon-box .f-icon {
+            transform: none;
+        }
+
         .file-meta {
             display: flex;
             flex-direction: column;
@@ -459,6 +477,7 @@
 
         .file-status {
             font-size: 12px;
+            line-height: 1.2;
             color: var(--color-excel);
             display: inline-flex;
             align-items: center;
@@ -507,7 +526,7 @@
             cursor: grab;
             padding: 4px 2px;
             font-size: 15px;
-            flex-shrink: 0;
+            transform: none;
             transition: color 0.15s ease;
         }
 
@@ -527,6 +546,7 @@
             color: var(--color-text-secondary);
             font-size: 12px;
             font-weight: 600;
+            line-height: 1;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -550,6 +570,10 @@
             transition: background-color 0.15s ease, color 0.15s ease;
         }
 
+        .icon-btn .f-icon {
+            transform: none;
+        }
+
         .icon-btn:hover {
             background-color: var(--color-danger-bg);
             color: var(--color-danger);
@@ -560,14 +584,17 @@
             background: none;
             border: 1px solid transparent;
             border-radius: var(--radius-sm);
-            padding: 6px 12px;
+            height: 32px;
+            padding: 0 12px;
             font-family: inherit;
             font-size: 14px;
             font-weight: 600;
+            line-height: 1;
             color: var(--color-brand-primary);
             cursor: pointer;
             display: inline-flex;
             align-items: center;
+            justify-content: center;
             gap: 6px;
             transition: background-color 0.15s ease, border-color 0.15s ease;
         }
@@ -584,6 +611,7 @@
         .helper-hint {
             margin: 0;
             font-size: 12px;
+            line-height: 1.4;
             color: var(--color-text-secondary);
             display: flex;
             align-items: center;
@@ -593,7 +621,6 @@
         .helper-hint .f-icon {
             font-size: 14px;
             color: var(--color-brand-primary);
-            flex-shrink: 0;
         }
 
         /* Footer & Primary Actions */
@@ -612,6 +639,7 @@
             padding: 10px 14px;
             border-radius: var(--radius-sm);
             font-size: 13px;
+            line-height: 1.4;
             display: flex;
             align-items: center;
             gap: 8px;
@@ -619,7 +647,6 @@
 
         .alert-banner .f-icon {
             font-size: 15px;
-            flex-shrink: 0;
         }
 
         .alert-error {
@@ -646,6 +673,7 @@
             font-family: inherit;
             font-size: 14px;
             font-weight: 600;
+            line-height: 1;
             text-decoration: none;
             cursor: pointer;
             display: inline-flex;
@@ -685,6 +713,7 @@
             font-family: inherit;
             font-size: 14px;
             font-weight: 600;
+            line-height: 1;
             cursor: pointer;
             display: inline-flex;
             align-items: center;
@@ -713,6 +742,7 @@
             margin: 0 0 16px;
             font-size: 18px;
             font-weight: 600;
+            line-height: 1.2;
             color: var(--color-text-primary);
             display: flex;
             align-items: center;
@@ -776,9 +806,9 @@
             </div>
             <p class="header-subtitle">可產生超過 10 個地點之 Google Maps 路線網址</p>
             <div class="header-badges">
-                <span class="badge-item"><i class="f-icon" aria-hidden="true">&#xE913;</i>最多 24 個地點</span>
-                <span class="badge-item"><i class="f-icon" aria-hidden="true">&#xE8E1;</i>推薦使用 Excel 匯入功能</span>
-                <span class="badge-item"><i class="f-icon" aria-hidden="true">&#xE7EF;</i>資料僅在本機處理</span>
+                <span class="badge-item"><i class="f-icon" aria-hidden="true">&#xE913;</i><span>最多 24 個地點</span></span>
+                <span class="badge-item"><i class="f-icon" aria-hidden="true">&#xE8E1;</i><span>推薦使用 Excel 匯入功能</span></span>
+                <span class="badge-item"><i class="f-icon" aria-hidden="true">&#xE7EF;</i><span>資料僅在本機處理</span></span>
             </div>
         </header>
 
@@ -820,11 +850,11 @@
             <div class="tabs-nav" role="tablist" aria-label="中途點輸入方式">
                 <button type="button" role="tab" id="tab-excel-btn" aria-selected="true" aria-controls="tab-excel" class="tab-btn">
                     <i class="f-icon" aria-hidden="true">&#xE8A5;</i>
-                    從 Excel 匯入
+                    <span>從 Excel 匯入</span>
                 </button>
                 <button type="button" role="tab" id="tab-manual-btn" aria-selected="false" aria-controls="tab-manual" class="tab-btn">
-                    <i class="f-icon" aria-hidden="true">&#xEE56;</i>
-                    手動輸入
+                    <i class="f-icon" aria-hidden="true">&#xE710;</i>
+                    <span>手動輸入</span>
                 </button>
             </div>
 
@@ -855,7 +885,7 @@
                                     <span id="file-name-text" class="file-name"></span>
                                     <span class="file-status">
                                         <i class="f-icon" aria-hidden="true">&#xE73E;</i>
-                                        讀取成功
+                                        <span>讀取成功</span>
                                     </span>
                                 </div>
                             </div>
@@ -877,8 +907,8 @@
                 <div id="tab-manual" role="tabpanel" aria-labelledby="tab-manual-btn" class="tab-panel hidden">
                     <div id="manual-points-list" class="manual-list"></div>
                     <button type="button" id="add-point-btn" class="subtle-btn">
-                        <i class="f-icon" aria-hidden="true">&#xEE56;</i>
-                        新增中途點
+                        <i class="f-icon" aria-hidden="true">&#xE710;</i>
+                        <span>新增中途點</span>
                     </button>
                     <p class="helper-hint">
                         <i class="f-icon" aria-hidden="true">&#xE946;</i>
@@ -895,7 +925,7 @@
                 </div>
 
                 <button type="button" id="generate-btn" class="btn-primary">
-                    產生路徑網址
+                    <span>產生路徑網址</span>
                 </button>
             </div>
         </section>
@@ -904,7 +934,7 @@
         <section id="result-card" aria-live="polite" class="card card-elevated hidden">
             <h2 class="result-header">
                 <i class="f-icon" aria-hidden="true">&#xE73E;</i>
-                產生成功
+                <span>產生成功</span>
             </h2>
 
             <div class="result-body">
@@ -916,7 +946,7 @@
                 <div class="result-actions">
                     <a id="open-link-btn" href="#" target="_blank" rel="noopener noreferrer" class="btn-primary">
                         <i class="f-icon" aria-hidden="true">&#xE8A7;</i>
-                        在新分頁開啟
+                        <span>在新分頁開啟</span>
                     </a>
                     <button type="button" id="copy-btn" class="btn-secondary">
                         <i class="f-icon" id="copy-icon" aria-hidden="true">&#xE8C8;</i>
@@ -928,7 +958,7 @@
 
         <!-- Footer -->
         <footer class="page-footer">
-            code with Gemini
+            code with Gemini 3 PRO & 4 Hydrogen
         </footer>
     </main>
 
@@ -1093,7 +1123,6 @@
                     row.className = 'manual-row';
                     row.dataset.index = String(idx);
 
-                    // 拖曳手把（僅在按住手把時才啟用 draggable，避免影響 input 選字）
                     const handle = document.createElement('i');
                     handle.className = 'f-icon drag-handle';
                     handle.textContent = '\uE784';
@@ -1312,7 +1341,7 @@
                         colContainer.classList.remove('disabled');
                     } catch (err) {
                         excelUpload.value = '';
-                        showStatus('解析檔案失敗，請確認檔案為有效的 Excel 或 CSV 格式。');
+                        showStatus('解析檔案失敗，請確認檔案為有效的 Excel 檔案或 CSV 格式。');
                     }
                 };
 
@@ -1342,7 +1371,7 @@
                 const endPoint = endInput.value.trim();
 
                 if (!startPoint || !endPoint) {
-                    showStatus('未輸入起訖地點，請確認已填寫起點與終點。');
+                    showStatus('未輸入起迄地點，請確認已填寫起點與終點。');
                     return;
                 }
 
