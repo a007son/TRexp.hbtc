@@ -40,9 +40,6 @@
             --shadow-popover: 0 12px 32px rgba(0, 0, 0, 0.14), 0 2px 6px rgba(0, 0, 0, 0.08);
             --font-sans: "Segoe UI", "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, sans-serif;
             --font-mono: "Cascadia Code", Consolas, "Courier New", monospace;
-            --font-icon: "Segoe Fluent Icons", "Segoe MDL2 Assets", sans-serif;
-            /* 光學校正預設值（依上下文覆寫） */
-            --icon-offset-y: 0px;
         }
 
         *, *::before, *::after {
@@ -62,21 +59,21 @@
             justify-content: center;
         }
 
-        /* 獨立 1em × 1em 圖形容器 + 上下文光學垂直微調 */
+        /* Fluent UI System Icons 內嵌 SVG 容器 */
         .f-icon {
-            font-family: var(--font-icon);
-            font-style: normal;
-            font-weight: 400;
             width: 1em;
             height: 1em;
-            line-height: 1;
             display: inline-flex;
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
-            transform: translateY(var(--icon-offset-y, 0px));
             user-select: none;
-            -webkit-font-smoothing: antialiased;
+        }
+
+        .f-icon svg {
+            width: 100%;
+            height: 100%;
+            display: block;
         }
 
         .container {
@@ -94,7 +91,6 @@
         }
 
         .header-title-row {
-            --icon-offset-y: 1px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -103,12 +99,12 @@
         }
 
         .header-title-row .f-icon {
-            font-size: 28px;
+            font-size: 32px;
         }
 
         .header-title-row h1 {
             margin: 0;
-            font-size: 28px;
+            font-size: 30px;
             font-weight: 700;
             line-height: 1.2;
             letter-spacing: -0.01em;
@@ -122,7 +118,6 @@
         }
 
         .header-badges {
-            --icon-offset-y: 0.5px;
             display: flex;
             flex-wrap: wrap;
             justify-content: center;
@@ -140,7 +135,7 @@
         }
 
         .badge-item .f-icon {
-            font-size: 13px;
+            font-size: 14px;
             color: var(--color-brand-primary);
         }
 
@@ -195,7 +190,6 @@
         }
 
         .input-wrapper {
-            --icon-offset-y: 0.5px;
             position: relative;
             display: flex;
             align-items: center;
@@ -206,7 +200,7 @@
             left: 12px;
             color: var(--color-text-secondary);
             pointer-events: none;
-            font-size: 15px;
+            font-size: 16px;
         }
 
         .text-input, .select-input {
@@ -313,7 +307,6 @@
 
         /* Tabs */
         .tabs-nav {
-            --icon-offset-y: 0.5px;
             padding: 24px 24px 0;
             border-bottom: 1px solid var(--color-border-subtle);
             display: flex;
@@ -340,7 +333,7 @@
         }
 
         .tab-btn .f-icon {
-            font-size: 15px;
+            font-size: 16px;
         }
 
         .tab-btn:hover {
@@ -411,7 +404,7 @@
         }
 
         .upload-visual .f-icon {
-            font-size: 28px;
+            font-size: 32px;
         }
 
         .upload-zone:hover .upload-visual {
@@ -454,7 +447,7 @@
             border-radius: var(--radius-sm);
             background-color: var(--color-excel-tint);
             color: var(--color-excel);
-            font-size: 18px;
+            font-size: 20px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -477,7 +470,6 @@
         }
 
         .file-status {
-            --icon-offset-y: 0.5px;
             font-size: 12px;
             line-height: 1.2;
             color: var(--color-excel);
@@ -487,7 +479,7 @@
         }
 
         .file-status .f-icon {
-            font-size: 11px;
+            font-size: 12px;
         }
 
         .col-selector-box.disabled {
@@ -528,7 +520,7 @@
             cursor: grab;
             width: 20px;
             height: 24px;
-            font-size: 15px;
+            font-size: 20px;
             transition: color 0.15s ease;
         }
 
@@ -563,7 +555,7 @@
             width: 32px;
             height: 32px;
             color: var(--color-text-secondary);
-            font-size: 15px;
+            font-size: 18px;
             cursor: pointer;
             display: inline-flex;
             align-items: center;
@@ -578,7 +570,6 @@
         }
 
         .subtle-btn {
-            --icon-offset-y: 0.5px;
             align-self: flex-start;
             background: none;
             border: 1px solid transparent;
@@ -599,7 +590,7 @@
         }
 
         .subtle-btn .f-icon {
-            font-size: 14px;
+            font-size: 16px;
         }
 
         .subtle-btn:hover {
@@ -608,7 +599,6 @@
         }
 
         .helper-hint {
-            --icon-offset-y: 0.5px;
             margin: 0;
             font-size: 12px;
             line-height: 1.4;
@@ -619,7 +609,7 @@
         }
 
         .helper-hint .f-icon {
-            font-size: 14px;
+            font-size: 15px;
             color: var(--color-brand-primary);
         }
 
@@ -635,7 +625,6 @@
         }
 
         .alert-banner {
-            --icon-offset-y: 0.5px;
             width: 100%;
             padding: 10px 14px;
             border-radius: var(--radius-sm);
@@ -647,7 +636,7 @@
         }
 
         .alert-banner .f-icon {
-            font-size: 15px;
+            font-size: 16px;
         }
 
         .alert-error {
@@ -663,7 +652,6 @@
         }
 
         .btn-primary {
-            --icon-offset-y: 0.5px;
             width: 100%;
             min-width: 200px;
             height: 40px;
@@ -686,7 +674,7 @@
         }
 
         .btn-primary .f-icon {
-            font-size: 15px;
+            font-size: 18px;
         }
 
         @media (min-width: 640px) {
@@ -705,7 +693,6 @@
         }
 
         .btn-secondary {
-            --icon-offset-y: 0.5px;
             flex: 1;
             height: 40px;
             padding: 0 16px;
@@ -727,7 +714,7 @@
         }
 
         .btn-secondary .f-icon {
-            font-size: 15px;
+            font-size: 18px;
         }
 
         .btn-secondary:hover {
@@ -743,7 +730,6 @@
 
         /* Result Card */
         .result-header {
-            --icon-offset-y: 1px;
             margin: 0 0 16px;
             font-size: 18px;
             font-weight: 600;
@@ -756,7 +742,7 @@
 
         .result-header .f-icon {
             color: var(--color-success);
-            font-size: 18px;
+            font-size: 20px;
         }
 
         .result-body {
@@ -874,13 +860,12 @@
         }
 
         .helper-brand-badge {
-            --icon-offset-y: 0.5px;
             width: 42px;
             height: 42px;
             border-radius: var(--radius-lg);
             background-color: var(--color-brand-tint);
             color: var(--color-brand-primary);
-            font-size: 20px;
+            font-size: 22px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -909,7 +894,7 @@
             width: 28px;
             height: 28px;
             color: var(--color-text-secondary);
-            font-size: 13px;
+            font-size: 15px;
             cursor: pointer;
             display: inline-flex;
             align-items: center;
@@ -981,6 +966,7 @@
             border-radius: var(--radius-md);
             font-size: 13px;
         }
+        .helper-popover .btn-primary .f-icon, .helper-popover .btn-secondary .f-icon { font-size: 16px; }
 
         .helper-or-divider {
             display: flex;
@@ -1019,7 +1005,6 @@
         }
 
         .helper-card-footer {
-            --icon-offset-y: 0.5px;
             padding: 10px 18px;
             background-color: var(--color-bg-subtle);
             border-top: 1px solid var(--color-border-subtle);
@@ -1032,13 +1017,12 @@
         }
 
         .helper-card-footer .f-icon {
-            font-size: 13px;
+            font-size: 15px;
             color: var(--color-text-secondary);
         }
 
         /* 右下角膠囊觸發按鈕 */
         .helper-trigger-btn {
-            --icon-offset-y: 0.5px;
             height: 44px;
             padding: 0 18px;
             border-radius: var(--radius-full);
@@ -1080,11 +1064,11 @@
         }
 
         .helper-trigger-btn .icon-bag {
-            font-size: 16px;
+            font-size: 18px;
         }
 
         .helper-trigger-btn .icon-chevron {
-            font-size: 11px;
+            font-size: 13px;
             transition: transform 0.2s ease;
         }
 
@@ -1099,14 +1083,14 @@
         <!-- Header -->
         <header class="header">
             <div class="header-title-row">
-                <i class="f-icon" aria-hidden="true">&#xE707;</i>
+                <span class="f-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.45 2.53c-.84-.7-2.06-.7-2.9 0L3.8 8.23c-.5.42-.8 1.05-.8 1.71v9.31c0 .97.78 1.75 1.75 1.75h14.5c.97 0 1.75-.78 1.75-1.75v-9.3c0-.67-.3-1.3-.8-1.73zm-1.93 1.15a.75.75 0 0 1 .96 0l6.75 5.7q.26.21.27.56v9.31q-.02.23-.25.25H4.75a.25.25 0 0 1-.25-.25v-9.3q0-.36.27-.58zm1.23 2.57a.75.75 0 0 0-1.5 0v1.5a.75.75 0 0 0 1.5 0zM12 10.5c.41 0 .75.34.75.75v1.5a.75.75 0 0 1-1.5 0v-1.5c0-.41.34-.75.75-.75m.75 5.75a.75.75 0 0 0-1.5 0v1.5a.75.75 0 0 0 1.5 0z"/></svg></span>
                 <h1>差旅網址產生器</h1>
             </div>
             <p class="header-subtitle">可產生超過 10 個地點之 Google Maps 路線網址</p>
             <div class="header-badges">
-                <span class="badge-item"><i class="f-icon" aria-hidden="true">&#xE913;</i><span>最多 24 個地點</span></span>
-                <span class="badge-item"><i class="f-icon" aria-hidden="true">&#xE8E1;</i><span>推薦使用 Excel 匯入功能</span></span>
-                <span class="badge-item"><i class="f-icon" aria-hidden="true">&#xE7EF;</i><span>資料僅在本機處理</span></span>
+                <span class="badge-item"><span class="f-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M6.4 7.54c.28-.28.73-.54 1.37-.54.88 0 1.48.56 1.7 1.23s.08 1.46-.5 2q-.36.32-.72.54l-.02.02q-.35.22-.62.44a1.6 1.6 0 0 0-.54.77H9a.5.5 0 1 1 0 1H6.5a.5.5 0 0 1-.5-.5c0-.97.44-1.59.96-2.03q.36-.3.7-.5l.04-.03q.36-.23.58-.44a.9.9 0 0 0 .24-.96.75.75 0 0 0-.75-.54.9.9 0 0 0-.65.24 1 1 0 0 0-.15.22.5.5 0 0 1-.94-.34l.03-.07.07-.14q.08-.16.28-.37M11.5 7c.28 0 .5.22.5.5v2h1v-2a.5.5 0 0 1 1 0v5a.5.5 0 0 1-1 0v-2h-1.5a.5.5 0 0 1-.5-.5V7.5c0-.28.22-.5.5-.5m-6-4A2.5 2.5 0 0 0 3 5.5v9A2.5 2.5 0 0 0 5.5 17h9a2.5 2.5 0 0 0 2.5-2.5v-9A2.5 2.5 0 0 0 14.5 3zM4 5.5C4 4.67 4.67 4 5.5 4h9c.83 0 1.5.67 1.5 1.5v9c0 .83-.67 1.5-1.5 1.5h-9A1.5 1.5 0 0 1 4 14.5z"/></svg></span><span>最多 24 個地點</span></span>
+                <span class="badge-item"><span class="f-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8.03 1.92c.21-.52.8-1.08 1.55-.87.6.17.97.52 1.2 1 .2.44.25.96.26 1.46a8 8 0 0 1-.24 1.74q-.09.4-.19.74h1.38a2 2 0 0 1 1.92 2.56l-1.36 4.65a2.5 2.5 0 0 1-3.15 1.68L4.05 13.2A2 2 0 0 1 2.77 12l-.52-1.4a2 2 0 0 1 .86-2.42l1.87-1.1.02-.01.1-.09q.15-.1.4-.4c.35-.39.82-1.03 1.3-2.04.2-.44.37-.78.53-1.1.25-.5.46-.92.7-1.52m-2.51 6-.02.01-1.88 1.11a1 1 0 0 0-.43 1.22l.52 1.38a1 1 0 0 0 .64.6l5.35 1.68c.8.26 1.65-.2 1.89-1l1.36-4.65A1 1 0 0 0 12 6.99H9.93a.5.5 0 0 1-.48-.67c.1-.28.26-.77.38-1.3.13-.54.22-1.08.2-1.5q0-.68-.16-1.05a.8.8 0 0 0-.56-.45q-.06-.03-.16.03a.5.5 0 0 0-.19.25c-.25.63-.5 1.11-.76 1.65q-.24.45-.5 1.01a10 10 0 0 1-1.45 2.28 5 5 0 0 1-.7.66zm-.54-.84Z"/></svg></span><span>推薦使用 Excel 匯入功能</span></span>
+                <span class="badge-item"><span class="f-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="m12.25 12.96 1.9 1.9a.5.5 0 0 0 .7-.71l-13-13a.5.5 0 1 0-.7.7l3.3 3.3q-.33.63-.42 1.36A3.25 3.25 0 0 0 4.25 13h7.5q.26 0 .5-.04M11.3 12H4.25a2.25 2.25 0 0 1 0-4.5h.25A.5.5 0 0 0 5 7a3 3 0 0 1 .2-1.09zM14 9.75c0 .6-.23 1.13-.6 1.53l.7.7a3.24 3.24 0 0 0-2.13-5.47 4 4 0 0 0-6.18-2.84l.72.72Q7.18 4.01 8 4a3 3 0 0 1 3 3c0 .28.22.5.5.5h.25c1.24 0 2.25 1 2.25 2.25"/></svg></span><span>資料僅在本機處理</span></span>
             </div>
         </header>
 
@@ -1119,7 +1103,7 @@
                     <div>
                         <label for="start-point" class="field-label">起點</label>
                         <div class="input-wrapper">
-                            <i class="f-icon input-icon" aria-hidden="true">&#xE819;</i>
+                            <span class="f-icon input-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M6.5 8.5c0-.28.22-.5.5-.5h2.5V5.5a.5.5 0 0 1 1 0V8H13a.5.5 0 0 1 0 1h-2.5v2.5a.5.5 0 0 1-1 0V9H7a.5.5 0 0 1-.5-.5m8.45 5.46a7 7 0 1 0-9.9 0l1.52 1.5 2.04 1.98.14.12a2 2 0 0 0 2.64-.12l2.43-2.37zm-9.2-9.2a6 6 0 0 1 8.67 8.3l-.18.19-1.32 1.3-2.23 2.17-.09.08a1 1 0 0 1-1.2 0l-.1-.08-2.97-2.9-.58-.57-.17-.18a6 6 0 0 1 .17-8.31"/></svg></span>
                             <input type="text" id="start-point" placeholder="例如：臺中火車站" class="text-input has-icon">
                         </div>
                     </div>
@@ -1137,7 +1121,7 @@
                             </label>
                         </div>
                         <div class="input-wrapper">
-                            <i class="f-icon input-icon" aria-hidden="true">&#xE81A;</i>
+                            <span class="f-icon input-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M13.42 7.28a.5.5 0 0 0-.77-.63L9 10.3 7.35 8.65l-.07-.06a.5.5 0 0 0-.63.77l2 2 .07.06c.2.13.46.11.63-.06l4-4zm1.53-3.23a7 7 0 0 1 0 9.9l-1.13 1.12-2.43 2.37a2 2 0 0 1-2.64.12l-.14-.12-2.04-1.99-1.52-1.5a7 7 0 0 1 9.9-9.9m-.7.7a6 6 0 0 0-8.67 8.32l.17.18.58.57 2.98 2.9.09.08a1 1 0 0 0 1.2 0l.1-.08 2.22-2.17 1.32-1.3.18-.18a6 6 0 0 0-.18-8.31"/></svg></span>
                             <input type="text" id="end-point" placeholder="例如：台中市政府衛生局" class="text-input has-icon">
                         </div>
                     </div>
@@ -1147,11 +1131,11 @@
             <!-- Tabs Navigation -->
             <div class="tabs-nav" role="tablist" aria-label="中途點輸入方式">
                 <button type="button" role="tab" id="tab-excel-btn" aria-selected="true" aria-controls="tab-excel" class="tab-btn">
-                    <i class="f-icon" aria-hidden="true">&#xE8A5;</i>
+                    <span class="f-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M4 4c0-1.1.9-2 2-2h4.59q.62.01 1.06.44l3.91 3.91c.28.28.44.67.44 1.06V16a2 2 0 0 1-2 2h-3.09a1.3 1.3 0 0 0-.02-1H14a1 1 0 0 0 1-1V8h-3.5A1.5 1.5 0 0 1 10 6.5V3H6a1 1 0 0 0-1 1v4.1a1.5 1.5 0 0 0-1-.02zm7.5 3h3.3L11 3.2v3.3c0 .28.22.5.5.5M4.88 9.28l.35 1.07a2.2 2.2 0 0 0 1.4 1.4l1.07.35h.02a.42.42 0 0 1 0 .8l-1.07.35a2.2 2.2 0 0 0-1.4 1.4l-.35 1.07a.42.42 0 0 1-.8 0l-.35-1.07a2.2 2.2 0 0 0-1.4-1.4l-1.07-.35a.42.42 0 0 1 0-.8l1.07-.35a2.2 2.2 0 0 0 1.38-1.4l.35-1.07a.42.42 0 0 1 .8 0m4.9 7.93-.76-.25a1.6 1.6 0 0 1-1-1l-.25-.76a.3.3 0 0 0-.57 0l-.25.77a1.6 1.6 0 0 1-.98 1l-.77.24a.3.3 0 0 0 0 .57l.77.25a1.6 1.6 0 0 1 1 1l.24.77a.3.3 0 0 0 .58 0l.24-.77a1.6 1.6 0 0 1 1-1l.77-.24a.3.3 0 0 0 0-.57z"/></svg></span>
                     <span>從 Excel 匯入</span>
                 </button>
                 <button type="button" role="tab" id="tab-manual-btn" aria-selected="false" aria-controls="tab-manual" class="tab-btn">
-                    <i class="f-icon" aria-hidden="true">&#xEE56;</i>
+                    <span class="f-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M12.02 2.77a2.44 2.44 0 1 1 3.46 3.46L14.2 7.5l.08.09a2 2 0 0 1 0 2.82l-1.44 1.44a.5.5 0 0 1-.7-.7l1.44-1.44a1 1 0 0 0 0-1.42l-.09-.08-6.65 6.64a1 1 0 0 1-.23.14l-4 1a.5.5 0 0 1-.6-.65l1.26-3.75a1 1 0 0 1 .12-.2zm2.75.7a1.44 1.44 0 0 0-2.04 0l-8.54 8.55-.93 2.77 2.98-.74 8.53-8.53c.57-.56.57-1.48 0-2.04M3.22 16.88l.05.03C4 17.44 5.1 18 6.5 18c.74 0 1.42-.26 2.03-.6.6-.35 1.16-.8 1.66-1.2l.12-.1q.68-.57 1.23-.91c.4-.24.64-.27.8-.22.27.1.42.3.68 1.17q.13.46.47.87c.23.26.57.49 1.01.49.47 0 .94-.23 1.3-.44a13 13 0 0 0 .97-.64 5 5 0 0 1 .82-.42l.04-.02h.01a.5.5 0 0 0-.28-.96h-.01l-.02.01-.31.12q-.3.13-.8.43l-.33.23q-.28.2-.6.39-.5.3-.79.3-.1.02-.26-.15-.17-.2-.26-.5c-.24-.8-.5-1.55-1.32-1.82-.59-.2-1.16.02-1.63.3-.44.25-.9.63-1.34.99l-.13.1q-.74.63-1.53 1.1-.77.46-1.53.48c-.75 0-1.4-.2-1.93-.47zM17.5 15.5l-.14-.48z"/></svg></span>
                     <span>手動輸入</span>
                 </button>
             </div>
@@ -1167,7 +1151,7 @@
                         <div id="upload-area" class="upload-zone">
                             <input type="file" id="excel-upload" accept=".xlsx,.xls,.csv" class="upload-input">
                             <div class="upload-visual">
-                                <i class="f-icon" aria-hidden="true">&#xE78B;</i>
+                                <span class="f-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.5 12a5.5 5.5 0 1 1 0 11 5.5 5.5 0 0 1 0-11m5.67-10a2 2 0 0 1 1.42.59L19.4 8.4A2 2 0 0 1 20 9.83V20a2 2 0 0 1-2 2h-6.81q.65-.67 1.08-1.5H18a.5.5 0 0 0 .5-.5V10H14a2 2 0 0 1-2-2V3.5H6a.5.5 0 0 0-.5.5v7.08q-.79.12-1.5.42V4c0-1.1.9-2 2-2zM6.85 14.15a.5.5 0 0 0-.7 0l-2.5 2.5a.5.5 0 1 0 .7.7L6 15.71v4.79a.5.5 0 0 0 1 0v-4.8l1.65 1.65a.5.5 0 1 0 .7-.7zM13.5 8c0 .28.22.5.5.5h3.38L13.5 4.62z"/></svg></span>
                                 <span class="upload-title">匯入檔案或拖曳至此</span>
                                 <span class="upload-hint">支援 .xlsx、.xls、.csv（上限 5 MB）</span>
                             </div>
@@ -1177,18 +1161,18 @@
                         <div id="file-artifact" class="file-artifact hidden">
                             <div class="file-info">
                                 <div class="file-icon-box" aria-hidden="true">
-                                    <i class="f-icon">&#xE8A5;</i>
+                                    <span class="f-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M4 4c0-1.1.9-2 2-2h4.59q.62.01 1.06.44l3.91 3.91c.28.28.44.67.44 1.06V16a2 2 0 0 1-2 2h-3.09a1.3 1.3 0 0 0-.02-1H14a1 1 0 0 0 1-1V8h-3.5A1.5 1.5 0 0 1 10 6.5V3H6a1 1 0 0 0-1 1v4.1a1.5 1.5 0 0 0-1-.02zm7.5 3h3.3L11 3.2v3.3c0 .28.22.5.5.5M4.88 9.28l.35 1.07a2.2 2.2 0 0 0 1.4 1.4l1.07.35h.02a.42.42 0 0 1 0 .8l-1.07.35a2.2 2.2 0 0 0-1.4 1.4l-.35 1.07a.42.42 0 0 1-.8 0l-.35-1.07a2.2 2.2 0 0 0-1.4-1.4l-1.07-.35a.42.42 0 0 1 0-.8l1.07-.35a2.2 2.2 0 0 0 1.38-1.4l.35-1.07a.42.42 0 0 1 .8 0m4.9 7.93-.76-.25a1.6 1.6 0 0 1-1-1l-.25-.76a.3.3 0 0 0-.57 0l-.25.77a1.6 1.6 0 0 1-.98 1l-.77.24a.3.3 0 0 0 0 .57l.77.25a1.6 1.6 0 0 1 1 1l.24.77a.3.3 0 0 0 .58 0l.24-.77a1.6 1.6 0 0 1 1-1l.77-.24a.3.3 0 0 0 0-.57z"/></svg></span>
                                 </div>
                                 <div class="file-meta">
                                     <span id="file-name-text" class="file-name"></span>
                                     <span class="file-status">
-                                        <i class="f-icon" aria-hidden="true">&#xE73E;</i>
+                                        <span class="f-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M13.86 3.66a.5.5 0 0 1-.02.7l-7.93 7.48a.6.6 0 0 1-.84-.02L2.4 9.1a.5.5 0 0 1 .72-.7l2.4 2.44 7.65-7.2a.5.5 0 0 1 .7.02"/></svg></span>
                                         <span>讀取成功</span>
                                     </span>
                                 </div>
                             </div>
                             <button type="button" id="clear-file-btn" class="icon-btn" title="移除檔案" aria-label="移除檔案">
-                                <i class="f-icon" aria-hidden="true">&#xE74D;</i>
+                                <span class="f-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M8.5 4h3a1.5 1.5 0 0 0-3 0m-1 0a2.5 2.5 0 0 1 5 0h5a.5.5 0 0 1 0 1h-1.05l-1.2 10.34A3 3 0 0 1 12.27 18H7.73a3 3 0 0 1-2.98-2.66L3.55 5H2.5a.5.5 0 0 1 0-1zM5.74 15.23A2 2 0 0 0 7.73 17h4.54a2 2 0 0 0 1.99-1.77L15.44 5H4.56zM8.5 7.5c.28 0 .5.22.5.5v6a.5.5 0 0 1-1 0V8c0-.28.22-.5.5-.5M12 8a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0z"/></svg></span>
                             </button>
                         </div>
                     </div>
@@ -1205,11 +1189,11 @@
                 <div id="tab-manual" role="tabpanel" aria-labelledby="tab-manual-btn" class="tab-panel hidden">
                     <div id="manual-points-list" class="manual-list"></div>
                     <button type="button" id="add-point-btn" class="subtle-btn">
-                        <i class="f-icon" aria-hidden="true">&#xE710;</i>
+                        <span class="f-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10 2.5c.28 0 .5.22.5.5v6.5H17a.5.5 0 0 1 0 1h-6.5V17a.5.5 0 0 1-1 0v-6.5H3a.5.5 0 0 1 0-1h6.5V3c0-.28.22-.5.5-.5"/></svg></span>
                         <span>新增中途點</span>
                     </button>
                     <p class="helper-hint">
-                        <i class="f-icon" aria-hidden="true">&#xE946;</i>
+                        <span class="f-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8.5 7.5a.5.5 0 1 0-1 0v3a.5.5 0 0 0 1 0zm.25-2a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1M2 8a6 6 0 1 1 12 0A6 6 0 0 1 2 8"/></svg></span>
                         <span>提示：按住左側手把可拖曳排序；亦可從 Excel 複製多列地址貼入任一欄位自動展開</span>
                     </p>
                 </div>
@@ -1218,7 +1202,7 @@
             <!-- Footer Action -->
             <div class="card-footer">
                 <div id="status-msg" role="alert" aria-live="polite" class="alert-banner alert-error hidden">
-                    <i class="f-icon" aria-hidden="true">&#xE946;</i>
+                    <span class="f-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8.5 7.5a.5.5 0 1 0-1 0v3a.5.5 0 0 0 1 0zm.25-2a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1M2 8a6 6 0 1 1 12 0A6 6 0 0 1 2 8"/></svg></span>
                     <span id="status-text"></span>
                 </div>
 
@@ -1231,7 +1215,7 @@
         <!-- Result Card -->
         <section id="result-card" aria-live="polite" class="card card-elevated hidden">
             <h2 class="result-header">
-                <i class="f-icon" aria-hidden="true">&#xE73E;</i>
+                <span class="f-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M13.86 3.66a.5.5 0 0 1-.02.7l-7.93 7.48a.6.6 0 0 1-.84-.02L2.4 9.1a.5.5 0 0 1 .72-.7l2.4 2.44 7.65-7.2a.5.5 0 0 1 .7.02"/></svg></span>
                 <span>產生成功</span>
             </h2>
 
@@ -1243,11 +1227,11 @@
 
                 <div class="result-actions">
                     <a id="open-link-btn" href="#" target="_blank" rel="noopener noreferrer" class="btn-primary">
-                        <i class="f-icon" aria-hidden="true">&#xE8A7;</i>
+                        <span class="f-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M6 4a2 2 0 0 0-2 2v8c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2v-2.5a.5.5 0 0 1 1 0V14a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3h2.5a.5.5 0 0 1 0 1zm5-.5c0-.28.22-.5.5-.5h5c.28 0 .5.22.5.5v5a.5.5 0 0 1-1 0V4.7l-4.15 4.15a.5.5 0 0 1-.7-.7L15.29 4H11.5a.5.5 0 0 1-.5-.5"/></svg></span>
                         <span>在新分頁開啟</span>
                     </a>
                     <button type="button" id="copy-btn" class="btn-secondary">
-                        <i class="f-icon" id="copy-icon" aria-hidden="true">&#xE8C8;</i>
+                        <span class="f-icon" id="copy-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M7 7H5.5C4.67 7 4 7.67 4 8.5v6c0 .83.67 1.5 1.5 1.5h4c.65 0 1.2-.42 1.41-1h1.04a2.5 2.5 0 0 1-2.45 2h-4A2.5 2.5 0 0 1 3 14.5v-6A2.5 2.5 0 0 1 5.5 6H7zm7.5-4A2.5 2.5 0 0 1 17 5.5v6a2.5 2.5 0 0 1-2.5 2.5h-4A2.5 2.5 0 0 1 8 11.5v-6A2.5 2.5 0 0 1 10.5 3zm-4 1C9.67 4 9 4.67 9 5.5v6c0 .83.67 1.5 1.5 1.5h4c.83 0 1.5-.67 1.5-1.5v-6c0-.83-.67-1.5-1.5-1.5z"/></svg></span>
                         <span id="copy-text">複製網址</span>
                     </button>
                 </div>
@@ -1266,15 +1250,15 @@
             <div class="helper-card-header">
                 <div class="helper-brand">
                     <div class="helper-brand-badge" aria-hidden="true">
-                        <i class="f-icon">&#xE821;</i>
+                        <span class="f-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M11.25 2c.97 0 1.75.78 1.75 1.75V5h2a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H5a3 3 0 0 1-3-2.85V8a3 3 0 0 1 3-3h2V3.75C7 2.78 7.78 2 8.75 2zM17 11.23c-.53.48-1.23.77-2 .77h-4v.5a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5V12H5c-.77 0-1.47-.3-2-.77V14l.01.2A2 2 0 0 0 5 16h10a2 2 0 0 0 2-2zM5 6a2 2 0 0 0-2 2v1c0 1.1.9 2 2 2h4v-.5c0-.28.22-.5.5-.5h1c.28 0 .5.22.5.5v.5h4a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2zm3.75-3a.75.75 0 0 0-.75.75V5h4V3.75a.75.75 0 0 0-.75-.75z"/></svg></span>
                     </div>
                     <div class="helper-title-group">
                         <h2 id="helper-dialog-title">差旅行者</h2>
-                        <p>差旅費填報輔助工具<br>讓繁瑣的填報工作更簡單。</p>
+                        <p>差旅費填報小幫手<br>讓繁瑣的填報工作更簡單。</p>
                     </div>
                 </div>
                 <button type="button" class="helper-close-btn" id="helper-close-btn" title="關閉視窗" aria-label="關閉差旅行者安裝視窗">
-                    <i class="f-icon" aria-hidden="true">&#xE8BB;</i>
+                    <span class="f-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="m2.59 2.72.06-.07a.5.5 0 0 1 .63-.06l.07.06L8 7.29l4.65-4.64a.5.5 0 0 1 .7.7L8.71 8l4.64 4.65c.18.17.2.44.06.63l-.06.07a.5.5 0 0 1-.63.06l-.07-.06L8 8.71l-4.65 4.64a.5.5 0 0 1-.7-.7L7.29 8 2.65 3.35a.5.5 0 0 1-.06-.63l.06-.07z"/></svg></span>
                 </button>
             </div>
 
@@ -1290,9 +1274,9 @@
                     </div>
                 </div>
                 <a href="https://chromewebstore.google.com/detail/tampermonkey/dhdgffkkebhmkfjojejmpbldmpobfkfo" target="_blank" rel="noopener noreferrer" class="btn-secondary">
-                    <i class="f-icon" aria-hidden="true">&#xE74C;</i>
+                    <span class="f-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M9.5 7v3h-3V7zm0 7v-3h-3v3zm4-7v3h-3V7zm0 7v-3h-3v3zM7 4V2.5C7 1.67 7.67 1 8.5 1h3c.83 0 1.5.67 1.5 1.5V4h4.5c.28 0 .5.22.5.5v10a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 2 14.5v-10c0-.28.22-.5.5-.5zm1-1.5V4h4V2.5a.5.5 0 0 0-.5-.5h-3a.5.5 0 0 0-.5.5m-5 12c0 .83.67 1.5 1.5 1.5h11c.83 0 1.5-.67 1.5-1.5V5H3z"/></svg></span>
                     <span>前往 Chrome 線上應用程式商店</span>
-                    <i class="f-icon" aria-hidden="true">&#xE8A7;</i>
+                    <span class="f-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M6 4a2 2 0 0 0-2 2v8c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2v-2.5a.5.5 0 0 1 1 0V14a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3h2.5a.5.5 0 0 1 0 1zm5-.5c0-.28.22-.5.5-.5h5c.28 0 .5.22.5.5v5a.5.5 0 0 1-1 0V4.7l-4.15 4.15a.5.5 0 0 1-.7-.7L15.29 4H11.5a.5.5 0 0 1-.5-.5"/></svg></span>
                 </a>
             </div>
 
@@ -1308,14 +1292,14 @@
                     </div>
                 </div>
                 <a href="./beyondjourney.user.js" target="_blank" rel="noopener noreferrer" class="btn-primary">
-                    <i class="f-icon" aria-hidden="true">&#xE896;</i>
+                    <span class="f-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M15.5 17a.5.5 0 0 1 .09 1H4.5a.5.5 0 0 1-.09-1H15.5M10 2a.5.5 0 0 1 .5.41V14.3l3.64-3.65a.5.5 0 0 1 .64-.06l.07.06c.17.17.2.44.06.63l-.06.07-4.5 4.5a.5.5 0 0 1-.25.14L10 16a.5.5 0 0 1-.4-.2l-4.46-4.45a.5.5 0 0 1 .64-.76l.07.06 3.65 3.64V2.5c0-.27.22-.5.5-.5"/></svg></span>
                     <span>安裝差旅行者</span>
                 </a>
 
                 <div class="helper-or-divider">或手動安裝</div>
 
                 <button type="button" class="btn-secondary" id="copy-script-btn">
-                    <i class="f-icon" id="copy-script-icon" aria-hidden="true">&#xE8C8;</i>
+                    <span class="f-icon" id="copy-script-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M7 7H5.5C4.67 7 4 7.67 4 8.5v6c0 .83.67 1.5 1.5 1.5h4c.65 0 1.2-.42 1.41-1h1.04a2.5 2.5 0 0 1-2.45 2h-4A2.5 2.5 0 0 1 3 14.5v-6A2.5 2.5 0 0 1 5.5 6H7zm7.5-4A2.5 2.5 0 0 1 17 5.5v6a2.5 2.5 0 0 1-2.5 2.5h-4A2.5 2.5 0 0 1 8 11.5v-6A2.5 2.5 0 0 1 10.5 3zm-4 1C9.67 4 9 4.67 9 5.5v6c0 .83.67 1.5 1.5 1.5h4c.83 0 1.5-.67 1.5-1.5v-6c0-.83-.67-1.5-1.5-1.5z"/></svg></span>
                     <span id="copy-script-text">複製差旅行者腳本</span>
                 </button>
                 <p id="copy-script-error" class="helper-copy-feedback hidden" role="alert"></p>
@@ -1326,15 +1310,15 @@
             </div>
 
             <div class="helper-card-footer">
-                <i class="f-icon" aria-hidden="true">&#xE946;</i>
+                <span class="f-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8.5 7.5a.5.5 0 1 0-1 0v3a.5.5 0 0 0 1 0zm.25-2a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1M2 8a6 6 0 1 1 12 0A6 6 0 0 1 2 8"/></svg></span>
                 <span>安裝後，重新整理差旅費填報系統頁面即可使用。</span>
             </div>
         </div>
 
         <button type="button" class="helper-trigger-btn" id="helper-trigger-btn" aria-expanded="false" aria-controls="helper-popover">
-            <i class="f-icon icon-bag" aria-hidden="true">&#xE821;</i>
+            <span class="f-icon icon-bag" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M11.25 2c.97 0 1.75.78 1.75 1.75V5h2a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H5a3 3 0 0 1-3-2.85V8a3 3 0 0 1 3-3h2V3.75C7 2.78 7.78 2 8.75 2zM17 11.23c-.53.48-1.23.77-2 .77h-4v.5a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5V12H5c-.77 0-1.47-.3-2-.77V14l.01.2A2 2 0 0 0 5 16h10a2 2 0 0 0 2-2zM5 6a2 2 0 0 0-2 2v1c0 1.1.9 2 2 2h4v-.5c0-.28.22-.5.5-.5h1c.28 0 .5.22.5.5v.5h4a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2zm3.75-3a.75.75 0 0 0-.75.75V5h4V3.75a.75.75 0 0 0-.75-.75z"/></svg></span>
             <span>差旅行者</span>
-            <i class="f-icon icon-chevron" aria-hidden="true">&#xE70E;</i>
+            <span class="f-icon icon-chevron" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M3.15 5.65c.2-.2.5-.2.7 0L8 9.79l4.15-4.14a.5.5 0 0 1 .7.7l-4.5 4.5a.5.5 0 0 1-.7 0l-4.5-4.5a.5.5 0 0 1 0-.7"/></svg></span>
         </button>
     </aside>
 
@@ -1348,6 +1332,34 @@
             const BASE_URL = 'https://www.google.com.tw/maps/dir/';
             const STORAGE_KEY = 'tr_url_gen_endpoints_v1';
             const SCRIPT_PATH = './beyondjourney.user.js';
+
+            const ICONS = {
+                homeSplit: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.45 2.53c-.84-.7-2.06-.7-2.9 0L3.8 8.23c-.5.42-.8 1.05-.8 1.71v9.31c0 .97.78 1.75 1.75 1.75h14.5c.97 0 1.75-.78 1.75-1.75v-9.3c0-.67-.3-1.3-.8-1.73zm-1.93 1.15a.75.75 0 0 1 .96 0l6.75 5.7q.26.21.27.56v9.31q-.02.23-.25.25H4.75a.25.25 0 0 1-.25-.25v-9.3q0-.36.27-.58zm1.23 2.57a.75.75 0 0 0-1.5 0v1.5a.75.75 0 0 0 1.5 0zM12 10.5c.41 0 .75.34.75.75v1.5a.75.75 0 0 1-1.5 0v-1.5c0-.41.34-.75.75-.75m.75 5.75a.75.75 0 0 0-1.5 0v1.5a.75.75 0 0 0 1.5 0z"/></svg>',
+                chevronDown: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M3.15 5.65c.2-.2.5-.2.7 0L8 9.79l4.15-4.14a.5.5 0 0 1 .7.7l-4.5 4.5a.5.5 0 0 1-.7 0l-4.5-4.5a.5.5 0 0 1 0-.7"/></svg>',
+                add: '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10 2.5c.28 0 .5.22.5.5v6.5H17a.5.5 0 0 1 0 1h-6.5V17a.5.5 0 0 1-1 0v-6.5H3a.5.5 0 0 1 0-1h6.5V3c0-.28.22-.5.5-.5"/></svg>',
+                checkmark: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M13.86 3.66a.5.5 0 0 1-.02.7l-7.93 7.48a.6.6 0 0 1-.84-.02L2.4 9.1a.5.5 0 0 1 .72-.7l2.4 2.44 7.65-7.2a.5.5 0 0 1 .7.02"/></svg>',
+                storeMicrosoft: '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M9.5 7v3h-3V7zm0 7v-3h-3v3zm4-7v3h-3V7zm0 7v-3h-3v3zM7 4V2.5C7 1.67 7.67 1 8.5 1h3c.83 0 1.5.67 1.5 1.5V4h4.5c.28 0 .5.22.5.5v10a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 2 14.5v-10c0-.28.22-.5.5-.5zm1-1.5V4h4V2.5a.5.5 0 0 0-.5-.5h-3a.5.5 0 0 0-.5.5m-5 12c0 .83.67 1.5 1.5 1.5h11c.83 0 1.5-.67 1.5-1.5V5H3z"/></svg>',
+                delete: '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M8.5 4h3a1.5 1.5 0 0 0-3 0m-1 0a2.5 2.5 0 0 1 5 0h5a.5.5 0 0 1 0 1h-1.05l-1.2 10.34A3 3 0 0 1 12.27 18H7.73a3 3 0 0 1-2.98-2.66L3.55 5H2.5a.5.5 0 0 1 0-1zM5.74 15.23A2 2 0 0 0 7.73 17h4.54a2 2 0 0 0 1.99-1.77L15.44 5H4.56zM8.5 7.5c.28 0 .5.22.5.5v6a.5.5 0 0 1-1 0V8c0-.28.22-.5.5-.5M12 8a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0z"/></svg>',
+                reorder: '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M7 5a1 1 0 1 0 0-2 1 1 0 0 0 0 2m0 6a1 1 0 1 0 0-2 1 1 0 0 0 0 2m1 5a1 1 0 1 1-2 0 1 1 0 0 1 2 0m5-11a1 1 0 1 0 0-2 1 1 0 0 0 0 2m1 5a1 1 0 1 1-2 0 1 1 0 0 1 2 0m-1 7a1 1 0 1 0 0-2 1 1 0 0 0 0 2"/></svg>',
+                docArrowUp: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.5 12a5.5 5.5 0 1 1 0 11 5.5 5.5 0 0 1 0-11m5.67-10a2 2 0 0 1 1.42.59L19.4 8.4A2 2 0 0 1 20 9.83V20a2 2 0 0 1-2 2h-6.81q.65-.67 1.08-1.5H18a.5.5 0 0 0 .5-.5V10H14a2 2 0 0 1-2-2V3.5H6a.5.5 0 0 0-.5.5v7.08q-.79.12-1.5.42V4c0-1.1.9-2 2-2zM6.85 14.15a.5.5 0 0 0-.7 0l-2.5 2.5a.5.5 0 1 0 .7.7L6 15.71v4.79a.5.5 0 0 0 1 0v-4.8l1.65 1.65a.5.5 0 1 0 .7-.7zM13.5 8c0 .28.22.5.5.5h3.38L13.5 4.62z"/></svg>',
+                cloudOff: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="m12.25 12.96 1.9 1.9a.5.5 0 0 0 .7-.71l-13-13a.5.5 0 1 0-.7.7l3.3 3.3q-.33.63-.42 1.36A3.25 3.25 0 0 0 4.25 13h7.5q.26 0 .5-.04M11.3 12H4.25a2.25 2.25 0 0 1 0-4.5h.25A.5.5 0 0 0 5 7a3 3 0 0 1 .2-1.09zM14 9.75c0 .6-.23 1.13-.6 1.53l.7.7a3.24 3.24 0 0 0-2.13-5.47 4 4 0 0 0-6.18-2.84l.72.72Q7.18 4.01 8 4a3 3 0 0 1 3 3c0 .28.22.5.5.5h.25c1.24 0 2.25 1 2.25 2.25"/></svg>',
+                locationAdd: '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M6.5 8.5c0-.28.22-.5.5-.5h2.5V5.5a.5.5 0 0 1 1 0V8H13a.5.5 0 0 1 0 1h-2.5v2.5a.5.5 0 0 1-1 0V9H7a.5.5 0 0 1-.5-.5m8.45 5.46a7 7 0 1 0-9.9 0l1.52 1.5 2.04 1.98.14.12a2 2 0 0 0 2.64-.12l2.43-2.37zm-9.2-9.2a6 6 0 0 1 8.67 8.3l-.18.19-1.32 1.3-2.23 2.17-.09.08a1 1 0 0 1-1.2 0l-.1-.08-2.97-2.9-.58-.57-.17-.18a6 6 0 0 1 .17-8.31"/></svg>',
+                locationCheckmark: '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M13.42 7.28a.5.5 0 0 0-.77-.63L9 10.3 7.35 8.65l-.07-.06a.5.5 0 0 0-.63.77l2 2 .07.06c.2.13.46.11.63-.06l4-4zm1.53-3.23a7 7 0 0 1 0 9.9l-1.13 1.12-2.43 2.37a2 2 0 0 1-2.64.12l-.14-.12-2.04-1.99-1.52-1.5a7 7 0 0 1 9.9-9.9m-.7.7a6 6 0 0 0-8.67 8.32l.17.18.58.57 2.98 2.9.09.08a1 1 0 0 0 1.2 0l.1-.08 2.22-2.17 1.32-1.3.18-.18a6 6 0 0 0-.18-8.31"/></svg>',
+                briefcase: '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M11.25 2c.97 0 1.75.78 1.75 1.75V5h2a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H5a3 3 0 0 1-3-2.85V8a3 3 0 0 1 3-3h2V3.75C7 2.78 7.78 2 8.75 2zM17 11.23c-.53.48-1.23.77-2 .77h-4v.5a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5V12H5c-.77 0-1.47-.3-2-.77V14l.01.2A2 2 0 0 0 5 16h10a2 2 0 0 0 2-2zM5 6a2 2 0 0 0-2 2v1c0 1.1.9 2 2 2h4v-.5c0-.28.22-.5.5-.5h1c.28 0 .5.22.5.5v.5h4a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2zm3.75-3a.75.75 0 0 0-.75.75V5h4V3.75a.75.75 0 0 0-.75-.75z"/></svg>',
+                arrowDownload: '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M15.5 17a.5.5 0 0 1 .09 1H4.5a.5.5 0 0 1-.09-1H15.5M10 2a.5.5 0 0 1 .5.41V14.3l3.64-3.65a.5.5 0 0 1 .64-.06l.07.06c.17.17.2.44.06.63l-.06.07-4.5 4.5a.5.5 0 0 1-.25.14L10 16a.5.5 0 0 1-.4-.2l-4.46-4.45a.5.5 0 0 1 .64-.76l.07.06 3.65 3.64V2.5c0-.27.22-.5.5-.5"/></svg>',
+                docSparkle: '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M4 4c0-1.1.9-2 2-2h4.59q.62.01 1.06.44l3.91 3.91c.28.28.44.67.44 1.06V16a2 2 0 0 1-2 2h-3.09a1.3 1.3 0 0 0-.02-1H14a1 1 0 0 0 1-1V8h-3.5A1.5 1.5 0 0 1 10 6.5V3H6a1 1 0 0 0-1 1v4.1a1.5 1.5 0 0 0-1-.02zm7.5 3h3.3L11 3.2v3.3c0 .28.22.5.5.5M4.88 9.28l.35 1.07a2.2 2.2 0 0 0 1.4 1.4l1.07.35h.02a.42.42 0 0 1 0 .8l-1.07.35a2.2 2.2 0 0 0-1.4 1.4l-.35 1.07a.42.42 0 0 1-.8 0l-.35-1.07a2.2 2.2 0 0 0-1.4-1.4l-1.07-.35a.42.42 0 0 1 0-.8l1.07-.35a2.2 2.2 0 0 0 1.38-1.4l.35-1.07a.42.42 0 0 1 .8 0m4.9 7.93-.76-.25a1.6 1.6 0 0 1-1-1l-.25-.76a.3.3 0 0 0-.57 0l-.25.77a1.6 1.6 0 0 1-.98 1l-.77.24a.3.3 0 0 0 0 .57l.77.25a1.6 1.6 0 0 1 1 1l.24.77a.3.3 0 0 0 .58 0l.24-.77a1.6 1.6 0 0 1 1-1l.77-.24a.3.3 0 0 0 0-.57z"/></svg>',
+                open: '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M6 4a2 2 0 0 0-2 2v8c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2v-2.5a.5.5 0 0 1 1 0V14a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3h2.5a.5.5 0 0 1 0 1zm5-.5c0-.28.22-.5.5-.5h5c.28 0 .5.22.5.5v5a.5.5 0 0 1-1 0V4.7l-4.15 4.15a.5.5 0 0 1-.7-.7L15.29 4H11.5a.5.5 0 0 1-.5-.5"/></svg>',
+                dismiss: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="m2.59 2.72.06-.07a.5.5 0 0 1 .63-.06l.07.06L8 7.29l4.65-4.64a.5.5 0 0 1 .7.7L8.71 8l4.64 4.65c.18.17.2.44.06.63l-.06.07a.5.5 0 0 1-.63.06l-.07-.06L8 8.71l-4.65 4.64a.5.5 0 0 1-.7-.7L7.29 8 2.65 3.35a.5.5 0 0 1-.06-.63l.06-.07z"/></svg>',
+                copy: '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M7 7H5.5C4.67 7 4 7.67 4 8.5v6c0 .83.67 1.5 1.5 1.5h4c.65 0 1.2-.42 1.41-1h1.04a2.5 2.5 0 0 1-2.45 2h-4A2.5 2.5 0 0 1 3 14.5v-6A2.5 2.5 0 0 1 5.5 6H7zm7.5-4A2.5 2.5 0 0 1 17 5.5v6a2.5 2.5 0 0 1-2.5 2.5h-4A2.5 2.5 0 0 1 8 11.5v-6A2.5 2.5 0 0 1 10.5 3zm-4 1C9.67 4 9 4.67 9 5.5v6c0 .83.67 1.5 1.5 1.5h4c.83 0 1.5-.67 1.5-1.5v-6c0-.83-.67-1.5-1.5-1.5z"/></svg>',
+                thumbLike: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8.03 1.92c.21-.52.8-1.08 1.55-.87.6.17.97.52 1.2 1 .2.44.25.96.26 1.46a8 8 0 0 1-.24 1.74q-.09.4-.19.74h1.38a2 2 0 0 1 1.92 2.56l-1.36 4.65a2.5 2.5 0 0 1-3.15 1.68L4.05 13.2A2 2 0 0 1 2.77 12l-.52-1.4a2 2 0 0 1 .86-2.42l1.87-1.1.02-.01.1-.09q.15-.1.4-.4c.35-.39.82-1.03 1.3-2.04.2-.44.37-.78.53-1.1.25-.5.46-.92.7-1.52m-2.51 6-.02.01-1.88 1.11a1 1 0 0 0-.43 1.22l.52 1.38a1 1 0 0 0 .64.6l5.35 1.68c.8.26 1.65-.2 1.89-1l1.36-4.65A1 1 0 0 0 12 6.99H9.93a.5.5 0 0 1-.48-.67c.1-.28.26-.77.38-1.3.13-.54.22-1.08.2-1.5q0-.68-.16-1.05a.8.8 0 0 0-.56-.45q-.06-.03-.16.03a.5.5 0 0 0-.19.25c-.25.63-.5 1.11-.76 1.65q-.24.45-.5 1.01a10 10 0 0 1-1.45 2.28 5 5 0 0 1-.7.66zm-.54-.84Z"/></svg>',
+                shiftsDay: '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M6.4 7.54c.28-.28.73-.54 1.37-.54.88 0 1.48.56 1.7 1.23s.08 1.46-.5 2q-.36.32-.72.54l-.02.02q-.35.22-.62.44a1.6 1.6 0 0 0-.54.77H9a.5.5 0 1 1 0 1H6.5a.5.5 0 0 1-.5-.5c0-.97.44-1.59.96-2.03q.36-.3.7-.5l.04-.03q.36-.23.58-.44a.9.9 0 0 0 .24-.96.75.75 0 0 0-.75-.54.9.9 0 0 0-.65.24 1 1 0 0 0-.15.22.5.5 0 0 1-.94-.34l.03-.07.07-.14q.08-.16.28-.37M11.5 7c.28 0 .5.22.5.5v2h1v-2a.5.5 0 0 1 1 0v5a.5.5 0 0 1-1 0v-2h-1.5a.5.5 0 0 1-.5-.5V7.5c0-.28.22-.5.5-.5m-6-4A2.5 2.5 0 0 0 3 5.5v9A2.5 2.5 0 0 0 5.5 17h9a2.5 2.5 0 0 0 2.5-2.5v-9A2.5 2.5 0 0 0 14.5 3zM4 5.5C4 4.67 4.67 4 5.5 4h9c.83 0 1.5.67 1.5 1.5v9c0 .83-.67 1.5-1.5 1.5h-9A1.5 1.5 0 0 1 4 14.5z"/></svg>',
+                info: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8.5 7.5a.5.5 0 1 0-1 0v3a.5.5 0 0 0 1 0zm.25-2a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1M2 8a6 6 0 1 1 12 0A6 6 0 0 1 2 8"/></svg>',
+                signature: '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M12.02 2.77a2.44 2.44 0 1 1 3.46 3.46L14.2 7.5l.08.09a2 2 0 0 1 0 2.82l-1.44 1.44a.5.5 0 0 1-.7-.7l1.44-1.44a1 1 0 0 0 0-1.42l-.09-.08-6.65 6.64a1 1 0 0 1-.23.14l-4 1a.5.5 0 0 1-.6-.65l1.26-3.75a1 1 0 0 1 .12-.2zm2.75.7a1.44 1.44 0 0 0-2.04 0l-8.54 8.55-.93 2.77 2.98-.74 8.53-8.53c.57-.56.57-1.48 0-2.04M3.22 16.88l.05.03C4 17.44 5.1 18 6.5 18c.74 0 1.42-.26 2.03-.6.6-.35 1.16-.8 1.66-1.2l.12-.1q.68-.57 1.23-.91c.4-.24.64-.27.8-.22.27.1.42.3.68 1.17q.13.46.47.87c.23.26.57.49 1.01.49.47 0 .94-.23 1.3-.44a13 13 0 0 0 .97-.64 5 5 0 0 1 .82-.42l.04-.02h.01a.5.5 0 0 0-.28-.96h-.01l-.02.01-.31.12q-.3.13-.8.43l-.33.23q-.28.2-.6.39-.5.3-.79.3-.1.02-.26-.15-.17-.2-.26-.5c-.24-.8-.5-1.55-1.32-1.82-.59-.2-1.16.02-1.63.3-.44.25-.9.63-1.34.99l-.13.1q-.74.63-1.53 1.1-.77.46-1.53.48c-.75 0-1.4-.2-1.93-.47zM17.5 15.5l-.14-.48z"/></svg>'
+            };
+
+            function setIcon(el, key) {
+                if (el && ICONS[key]) el.innerHTML = ICONS[key];
+            }
 
             let currentTab = 'excel';
             let manualValues = [''];
@@ -1512,9 +1524,9 @@
                     row.dataset.index = String(idx);
 
                     // 拖曳手把（僅在按住手把時才啟用 draggable，避免影響 input 選字）
-                    const handle = document.createElement('i');
+                    const handle = document.createElement('span');
                     handle.className = 'f-icon drag-handle';
-                    handle.textContent = '\uE784';
+                    setIcon(handle, 'reorder');
                     handle.title = '按住上下拖曳排序';
                     handle.setAttribute('aria-hidden', 'true');
                     handle.addEventListener('pointerdown', () => {
@@ -1608,10 +1620,10 @@
                     delBtn.className = 'icon-btn';
                     delBtn.title = '移除此地點';
                     delBtn.setAttribute('aria-label', `移除中途點 ${idx + 1}`);
-                    const delIcon = document.createElement('i');
+                    const delIcon = document.createElement('span');
                     delIcon.className = 'f-icon';
                     delIcon.setAttribute('aria-hidden', 'true');
-                    delIcon.textContent = '\uE74D';
+                    setIcon(delIcon, 'delete');
                     delBtn.appendChild(delIcon);
 
                     delBtn.addEventListener('click', () => {
@@ -1669,7 +1681,7 @@
                 }
 
                 if (typeof XLSX === 'undefined') {
-                    showStatus('找不到本地 Excel 解析程式 (xlsx.full.min.js)，請確認檔案是否與本頁放置於同一目錄。');
+                    showStatus('找不到本地試算表處理函式庫 (SheetJS)，請確認檔案是否與本頁放置於同一目錄。');
                     return;
                 }
 
@@ -1807,7 +1819,7 @@
                     copyResetTimer = null;
                 }
                 copyBtn.classList.remove('copied');
-                copyIcon.textContent = '\uE8C8';
+                setIcon(copyIcon, 'copy');
                 copyText.textContent = '複製網址';
             }
 
@@ -1817,7 +1829,7 @@
                 try {
                     await navigator.clipboard.writeText(encodedUrl);
                     copyBtn.classList.add('copied');
-                    copyIcon.textContent = '\uE73E';
+                    setIcon(copyIcon, 'checkmark');
                     copyText.textContent = '已複製！';
                     if (copyResetTimer) clearTimeout(copyResetTimer);
                     copyResetTimer = setTimeout(resetCopyButton, 2000);
@@ -1844,7 +1856,7 @@
                     scriptCopyResetTimer = null;
                 }
                 copyScriptBtn.classList.remove('copied');
-                copyScriptIcon.textContent = '\uE8C8';
+                setIcon(copyScriptIcon, 'copy');
                 copyScriptText.textContent = '複製差旅行者腳本';
             }
 
@@ -1867,7 +1879,7 @@
                     await navigator.clipboard.writeText(code);
 
                     copyScriptBtn.classList.add('copied');
-                    copyScriptIcon.textContent = '\uE73E';
+                    setIcon(copyScriptIcon, 'checkmark');
                     copyScriptText.textContent = '已複製腳本！';
                     if (scriptCopyResetTimer) clearTimeout(scriptCopyResetTimer);
                     scriptCopyResetTimer = setTimeout(resetScriptCopyButton, 2500);
